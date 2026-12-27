@@ -156,7 +156,7 @@ test('the package passes its own check', () => {
 for (const [name, want] of Object.entries(core)) {
   test(`${name} has its sections, tools and phrases`, () => {
     const text = read(root, `skills/${name}/SKILL.md`);
-    const sections = ['## When to use', '## Steps', '## Answer', '## Limits', name === 'adgom-insights' ? '## Rules' : '<!-- rules:start -->'];
+    const sections = ['## When to use', '## Steps', '## Answer', '## Limits', '## Rules', '<!-- rules:start -->'];
     for (const section of sections) assert.ok(text.includes(`\n${section}\n`), `lacks ${section}`);
     for (const tool of want.tools) assert.match(text, new RegExp(`\\b${tool}\\b`));
     const description = /^description: (.*)$/m.exec(text)[1];

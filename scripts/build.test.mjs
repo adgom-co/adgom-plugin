@@ -54,7 +54,7 @@ test('plugin.json holds only fields of Agent Plugins 1.0', (t) => {
   for (const key of Object.keys(readJSON(dir, 'plugin.json'))) assert.ok(allowed.includes(key), key);
 });
 
-test('copies the shared rules into every skill but adgom-insights', (t) => {
+test('copies the shared rules into every skill', (t) => {
   const dir = fixture(t);
   write(dir, 'skills/adgom-connect/SKILL.md', skill('adgom-connect'));
   write(dir, 'skills/adgom-insights/SKILL.md', skill('adgom-insights'));
@@ -62,13 +62,16 @@ test('copies the shared rules into every skill but adgom-insights', (t) => {
 
   const rules = read(dir, 'shared/rules.md').trim();
   assert.ok(read(dir, 'skills/adgom-connect/SKILL.md').includes(`<!-- rules:start -->\n${rules}\n<!-- rules:end -->`));
-  assert.ok(!read(dir, 'skills/adgom-insights/SKILL.md').includes(rules));
+  assert.ok(read(dir, 'skills/adgom-insights/SKILL.md').includes(`<!-- rules:start -->\n${rules}\n<!-- rules:end -->`));
 });
 
 test('the shared rules have at most 25 lines and name the change codes', (t) => {
   const rules = read(fixture(t), 'shared/rules.md');
   assert.ok(rules.trim().split('\n').length <= 25);
-  for (const code of ['outcome_unknown', 'not_allowed', 'confirmation_invalid', 'confirmation_stale']) {
+  for (const code of [
+    'outcome_unknown', 'not_allowed', 'confirmation_invalid', 'confirmation_stale', 'mixed_currencies',
+    'rate_limited', 'subscription_required',
+  ]) {
     assert.ok(rules.includes(code), code);
   }
 });

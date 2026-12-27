@@ -21,7 +21,7 @@ The user is new to AdGom, asks what it can do or what is connected, or a first c
 
 ```json get_data
 {
-  "fields": ["account_currency", "source", "campaign_name", "spend", "impressions", "clicks"],
+  "fields": ["account_currency", "source", "account_id", "campaign_id", "campaign_name", "spend", "impressions", "clicks"],
   "sources": ["facebook_ads"],
   "date_preset": "last_7d",
   "order_by": {"field": "spend"},
@@ -49,10 +49,12 @@ For another source, take a date and two or three main metrics that `get_fields` 
 These rules hold for every AdGom answer and change.
 
 1. Call `get_sources` or `get_accounts`, then `get_fields`, before reading data. Never guess an id.
+   Name `sources` when a field exists in several kinds of source: `clicks` is also in `search_console` and `google_business`.
 2. To rank by a metric use `order_by`. Without it, the first page is not the top of the list.
 3. Group money by `account_currency`. Never add different currencies, or convert without a rate from the user.
+   On the warning `mixed_currencies`, rank each currency in its own call, filtered on `account_currency` (the warning can stay).
 4. Take ratios such as CTR and ROAS from the server or compute them from sums; never average them.
-   Do not add reach over days, accounts or platforms.
+   Do not add reach, users, frequency, impression share, quality score or budgets over days, accounts or platforms.
 5. State source, accounts, dates and `data_through`. Tell the user about every warning.
 6. Compare periods of equal length, and leave out days that are not complete.
 7. Mark items with too little data instead of judging them. Say that platforms count conversions differently.
@@ -60,10 +62,12 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: check `get_change_history`
-      or `get_destination_tasks` first.
-    - `not_allowed`: give the user `details.url`. One attempt only, then stop.
-    - `confirmation_invalid` or `confirmation_stale`: start again with the first call and show the new preview.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
+      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

@@ -15,7 +15,7 @@ Connecting or reconnecting a platform, starting or stopping the sync of accounts
 
 1. Call `get_sources`. A source with `available` false takes no new accounts now.
 2. Call `get_connect_url` with `source` and give the link. The person signs in to the platform in the AdGom app; you cannot do it, and never ask for a password or token.
-3. When they say it is done, call `get_accounts` with `source`.
+3. When they say it is done, call `get_accounts` with `source`. A new account does not sync until it is selected: go on to choose accounts.
 
 ### Choose accounts
 
@@ -26,10 +26,17 @@ Connecting or reconnecting a platform, starting or stopping the sync of accounts
 
 ### Old or missing data
 
-1. Call `get_accounts`. Compare `selected`, `data_through` and `last_synced_at`.
-2. Not selected: offer to select it. Warning `account_needs_reauth` in `get_data`: give the `get_connect_url` link to reconnect. `backfilling`: history is still loading. `account_error`: the last sync failed; reconnect if it persists.
-3. Call `get_plan` for `status`, `ends_at`, `data_until`, `limits` (`max_accounts`, `sync_interval_minutes`, `backfill_days`) and `usage`.
-4. Some platforms publish late; Search Console is 2 to 3 days behind.
+1. Call `get_plan`: `status`, `ends_at`, `data_until`, `limits` (`max_accounts`, `sync_interval_minutes`, `backfill_days`) and `usage`. It also answers when the plan has ended.
+2. Call `get_accounts`: compare `selected`, `data_through` and `last_synced_at`. On `subscription_required`, the plan has ended and its data is no longer readable: give the dates from `get_plan` and stop.
+3. Not selected: offer to select it.
+4. For the warnings, call `get_data` for that source and read `warnings`:
+
+```json get_data
+{"fields": ["date", "source", "impressions"], "sources": ["google_ads"], "date_preset": "last_7d"}
+```
+
+5. `account_needs_reauth`: give the `get_connect_url` link to reconnect. `backfilling`: history is still loading. `account_error`: the last sync failed; reconnect if it persists.
+6. Some platforms publish late; Search Console is 2 to 3 days behind.
 
 ## Answer
 
@@ -48,10 +55,12 @@ What is connected and selected, how fresh it is, what you changed (only from a `
 These rules hold for every AdGom answer and change.
 
 1. Call `get_sources` or `get_accounts`, then `get_fields`, before reading data. Never guess an id.
+   Name `sources` when a field exists in several kinds of source: `clicks` is also in `search_console` and `google_business`.
 2. To rank by a metric use `order_by`. Without it, the first page is not the top of the list.
 3. Group money by `account_currency`. Never add different currencies, or convert without a rate from the user.
+   On the warning `mixed_currencies`, rank each currency in its own call, filtered on `account_currency` (the warning can stay).
 4. Take ratios such as CTR and ROAS from the server or compute them from sums; never average them.
-   Do not add reach over days, accounts or platforms.
+   Do not add reach, users, frequency, impression share, quality score or budgets over days, accounts or platforms.
 5. State source, accounts, dates and `data_through`. Tell the user about every warning.
 6. Compare periods of equal length, and leave out days that are not complete.
 7. Mark items with too little data instead of judging them. Say that platforms count conversions differently.
@@ -59,10 +68,12 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: check `get_change_history`
-      or `get_destination_tasks` first.
-    - `not_allowed`: give the user `details.url`. One attempt only, then stop.
-    - `confirmation_invalid` or `confirmation_stale`: start again with the first call and show the new preview.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
+      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

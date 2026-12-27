@@ -18,13 +18,15 @@ The user wants a metric AdGom does not have, the same metric added up over platf
 3. Write `definition`, one of four modes:
 
 ```json definition
-{"mode": "formula", "formula": "SAFE_DIVIDE(spend, leads)"}
+{"mode": "formula", "formula": "SAFE_DIVIDE(facebook_ads.spend, facebook_ads.leads)"}
 {"mode": "sum", "fields": [{"id": "leads", "source": "facebook_ads"}, {"id": "key_events", "source": "ga4"}]}
 {"mode": "first", "fields": [{"id": "campaign_name"}, {"id": "session_campaign_name"}]}
 {"mode": "rules", "rules": [{"field": {"id": "campaign_name"}, "op": "contains", "value": "brand", "then": "Brand"}], "otherwise": "Other"}
 ```
 
 A formula names fields as `spend` or `facebook_ads.spend`, with numbers, texts in quotes, `+ - * /`, comparisons, `AND OR NOT`, `IN`, `IS NULL`, `CASE`, and IF, COALESCE, SAFE_DIVIDE, CONTAINS, CONCAT, LOWER, UPPER, SPLIT. It cannot read another custom field. A ratio is computed from the sums of each group, so divide, never average.
+
+When all parts of a formula should come from one source, set `source` or prefix every field, as above. Otherwise a source that lacks one of the fields still counts in the total: `SAFE_DIVIDE(spend, leads)` divides the spend of all sources by the leads of some.
 
 4. Call `preview_custom_field` with `type`, `definition` and, to tie every input to one source, `source`. It stores nothing.
 5. Show the name you propose, the `formula`, the `sources` and some sample `rows` (last 30 days). Point out empty values and, for money, that currencies are not converted. Wait for a yes.
@@ -42,7 +44,7 @@ The field's name, id, formula in plain words, sources, and a few sample values. 
 - Needs a sign-in with permission to make changes and the role owner, admin or editor. An API key cannot preview or create.
 - No tool edits or deletes a custom field: that is done in the app. A change there changes all dates.
 - At most 100 custom fields per workspace (`custom_field_limit_reached`).
-- A sum of money over several currencies is refused with `mixed_currencies`. Custom metrics never include YouTube or Google Business Profile numbers.
+- Money of several currencies cannot be added: `get_data` answers `incompatible_fields` with `details.reason` `mixed_currencies`. Add `account_currency` to `fields`. Custom metrics never include YouTube or Google Business Profile numbers.
 
 ## Rules
 
@@ -50,10 +52,12 @@ The field's name, id, formula in plain words, sources, and a few sample values. 
 These rules hold for every AdGom answer and change.
 
 1. Call `get_sources` or `get_accounts`, then `get_fields`, before reading data. Never guess an id.
+   Name `sources` when a field exists in several kinds of source: `clicks` is also in `search_console` and `google_business`.
 2. To rank by a metric use `order_by`. Without it, the first page is not the top of the list.
 3. Group money by `account_currency`. Never add different currencies, or convert without a rate from the user.
+   On the warning `mixed_currencies`, rank each currency in its own call, filtered on `account_currency` (the warning can stay).
 4. Take ratios such as CTR and ROAS from the server or compute them from sums; never average them.
-   Do not add reach over days, accounts or platforms.
+   Do not add reach, users, frequency, impression share, quality score or budgets over days, accounts or platforms.
 5. State source, accounts, dates and `data_through`. Tell the user about every warning.
 6. Compare periods of equal length, and leave out days that are not complete.
 7. Mark items with too little data instead of judging them. Say that platforms count conversions differently.
@@ -61,10 +65,12 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: check `get_change_history`
-      or `get_destination_tasks` first.
-    - `not_allowed`: give the user `details.url`. One attempt only, then stop.
-    - `confirmation_invalid` or `confirmation_stale`: start again with the first call and show the new preview.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
+      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

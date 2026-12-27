@@ -22,11 +22,14 @@ The JSON answer is `{data, fields, row_count, totals, date_from, date_to, data_t
 
 ## Example
 
+Name `sources` when a field exists in several kinds of source (`clicks` is also in `search_console` and `google_business`), and keep `source` in `fields`.
+
 ```ts
 // Server side only. ADGOM_API_KEY comes from the environment.
 type Row = {
   date: string;
-  account_currency: string;
+  source: string;
+  account_currency: string | null;
   spend: number | null;
   clicks: number | null;
 };
@@ -48,7 +51,8 @@ export async function readSpend() {
   let cursor: string | null = null;
   do {
     const url = new URL("https://api.adgom.co/v1/query");
-    url.searchParams.set("fields", "date,account_currency,spend,clicks");
+    url.searchParams.set("fields", "date,source,account_currency,spend,clicks");
+    url.searchParams.set("sources", "facebook_ads,google_ads,tiktok_ads");
     url.searchParams.set("date_preset", "last_30d");
     url.searchParams.set("limit", "1000");
     if (cursor) url.searchParams.set("cursor", cursor);

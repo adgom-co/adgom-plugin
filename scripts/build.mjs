@@ -6,8 +6,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const RULES_START = '<!-- rules:start -->';
 export const RULES_END = '<!-- rules:end -->';
-// The skill that holds the rules in full.
-export const RULES_HOME = 'adgom-insights';
 
 const schema = 'https://agent-plugins.org/schemas/1.0.0';
 
@@ -67,7 +65,7 @@ export function planned(root) {
   const rules = readFileSync(join(root, 'shared', 'rules.md'), 'utf8').trim();
   for (const name of skillNames(root)) {
     const path = `skills/${name}/SKILL.md`;
-    if (name === RULES_HOME || !existsSync(join(root, path))) continue;
+    if (!existsSync(join(root, path))) continue;
     out.set(path, withRules(readFileSync(join(root, path), 'utf8'), rules));
   }
   return out;

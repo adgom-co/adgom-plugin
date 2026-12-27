@@ -5,7 +5,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { isCurrent, planned, RULES_END, RULES_HOME, RULES_START, skillNames } from './build.mjs';
+import { isCurrent, planned, RULES_END, RULES_START, skillNames } from './build.mjs';
 
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 256 * 1024;
@@ -161,9 +161,7 @@ function checkSkills(root, report) {
     for (const section of SECTIONS) {
       if (!text.includes(`\n${section}\n`)) report(path, `lacks the section ${section}`);
     }
-    if (name === RULES_HOME) {
-      if (!text.includes('\n## Rules\n')) report(path, 'lacks the section ## Rules');
-    } else if (!text.includes(RULES_START) || text.indexOf(RULES_END) < text.indexOf(RULES_START)) {
+    if (!text.includes(RULES_START) || text.indexOf(RULES_END) < text.indexOf(RULES_START)) {
       report(path, 'lacks the markers of the rules block');
     }
   }
