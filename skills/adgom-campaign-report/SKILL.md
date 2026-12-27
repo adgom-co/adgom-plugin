@@ -1,6 +1,6 @@
 ---
 name: adgom-campaign-report
-description: "Table of every main ad campaign against the previous period, per platform and currency. Use for 'campaign report', 'compare campaigns with last month', 'so sánh chiến dịch với kỳ trước'; unaccented 'so sanh chien dich voi ky truoc'."
+description: "Table of every main ad campaign against the previous period, per platform and currency. Use for 'campaign report', 'compare campaigns with last month', 'báo cáo chiến dịch', 'so sánh chiến dịch với kỳ trước'; unaccented 'bao cao chien dich', 'so sanh chien dich voi ky truoc'."
 ---
 
 # Campaign report
@@ -12,12 +12,12 @@ The user wants a report on how advertising campaigns did against the period befo
 ## Steps
 
 1. Call `get_sources`, then `get_accounts`. Ad sources are `facebook_ads`, `google_ads` and `tiktok_ads`. None has a selected account: call `get_connect_url`, give the link and stop. Some are missing: go on and name them. Then call `get_fields` for each. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples.
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. Take `data_through` per account from `get_accounts` (an answer gives only the oldest). The period ends yesterday; an account behind that is flagged, its change is not judged, and it is left out of compared totals (pass the others as `accounts`). The dates in the examples are only examples.
 3. Top campaigns of the period. With several currencies, make one call per currency with `filter` `["account_currency", "eq", "VND"]`:
 
 ```json get_data
 {
-  "fields": ["account_currency", "source", "account_id", "campaign_id", "campaign_name", "spend", "impressions", "clicks", "ctr", "conversions", "cost_per_conversion"],
+  "fields": ["account_currency", "source", "account_id", "campaign_id", "spend", "impressions", "clicks", "ctr", "conversions", "cost_per_conversion"],
   "sources": ["facebook_ads", "google_ads", "tiktok_ads"],
   "date_from": "2026-05-31",
   "date_to": "2026-06-29",
@@ -27,6 +27,8 @@ The user wants a report on how advertising campaigns did against the period befo
 }
 ```
 
+   Then the names of these ids, as under "Renames" in adgom-insights.
+
    `truncated` true: say that the table holds the 50 campaigns that spent most; the totals still cover all.
 4. The same campaigns in the period before: the same `fields`, the earlier dates, `filter` `["campaign_id", "in", [ids of step 3]]` (keep the currency condition), no `order_by`.
 5. Campaigns that stopped: the call of step 3 with the earlier dates and no id filter. For each id there that step 3 lacks, ask for it in this period by id before calling it stopped. Its `totals` are the previous overall figures.
@@ -34,7 +36,7 @@ The user wants a report on how advertising campaigns did against the period befo
 
 ```json get_data
 {
-  "fields": ["account_currency", "account_id", "campaign_id", "campaign_name", "objective", "spend", "conversions", "leads", "messaging_conversations", "app_installs"],
+  "fields": ["account_currency", "account_id", "campaign_id", "objective", "spend", "conversions", "leads", "messaging_conversations", "app_installs"],
   "sources": ["facebook_ads"],
   "date_from": "2026-05-31",
   "date_to": "2026-06-29",
@@ -43,7 +45,7 @@ The user wants a report on how advertising campaigns did against the period befo
 }
 ```
 
-   Result of a Meta campaign: `OUTCOME_SALES` → `conversions` (purchases); `OUTCOME_LEADS` → `leads`; `OUTCOME_APP_PROMOTION` or `APP_INSTALLS` → `app_installs`; anything else → show the numbers, name the objective, do not call it failing. Cost per result = `spend` / result. Call it again for the earlier dates with the same ids. For `tiktok_ads` call with `objective`, `campaign_type`, `spend` and `conversions` (the event its ad groups optimize for): campaigns whose type is not `auction` (GMV Max) get spend only, and TikTok's `cost_per_conversion`, also in `totals`, then includes their spend: read ratios in a call filtered `["campaign_type", "eq", "auction"]`.
+   Result and cost per result follow "What a result is" in adgom-insights, messaging campaigns apart. Call it again for the earlier dates with the same ids. For `tiktok_ads` call with `objective`, `campaign_type`, `spend` `campaign_id` and `conversions` (the event its ad groups optimize for): campaigns whose type is not `auction` (GMV Max) get spend only, and TikTok's `cost_per_conversion`, also in `totals`, then includes their spend: read ratios in a call filtered `["campaign_type", "eq", "auction"]`.
 7. Change = (now − before) / before. No row or 0 before: write "new", not a percentage. No rows at all before (account just connected, warning `backfilling`): report this period only and say there is nothing to compare.
 8. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
 
@@ -85,11 +87,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

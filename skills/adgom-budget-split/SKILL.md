@@ -12,7 +12,7 @@ The user decides how to divide money between advertising platforms.
 ## Steps
 
 1. Call `get_sources`, `get_accounts`, then `get_fields` for the ad sources. Fewer than two connected: there is nothing to split; give `get_connect_url` for the others. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples.
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. Take `data_through` per account from `get_accounts` (an answer gives only the oldest). The period ends yesterday; an account behind that is flagged, its change is not judged, and it is left out of compared totals (pass the others as `accounts`). The dates in the examples are only examples.
 3. One row per platform and currency. Meta and Google:
 
 ```json get_data
@@ -81,11 +81,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

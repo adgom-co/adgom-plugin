@@ -1,6 +1,6 @@
 ---
 name: adgom-account-review
-description: "One row per account or client across all sources, with flags for what needs attention. Use for 'check all my accounts', 'which client needs attention', 'rà soát tất cả tài khoản', 'khách hàng nào có vấn đề'; unaccented 'ra soat tat ca tai khoan'."
+description: "One row per account or client across all sources, with flags for what needs attention. Use for 'check all my accounts', 'which client needs attention', 'rà soát tất cả tài khoản', 'khách hàng nào có vấn đề'; unaccented 'ra soat tat ca tai khoan', 'khach hang nao co van de'."
 ---
 
 # Review of many accounts
@@ -12,32 +12,44 @@ Agencies and teams with many accounts who want to know where to look first.
 ## Steps
 
 1. Call `get_accounts`. Note per account: `selected`, `currency`, `data_through`, `last_synced_at`. Call `get_sources` for sources without accounts, and `get_fields` for each source you read. Ask which accounts belong to which client if the user wants rows by client; names alone do not tell. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples.
-3. Ads, one row per account (without Meta drop `messaging_conversations`; without Meta and TikTok also `leads`). No `order_by`; follow `next_cursor` to the end:
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. Take `data_through` per account from `get_accounts` (an answer gives only the oldest). The period ends yesterday; an account behind that is flagged, its change is not judged, and it is left out of compared totals (pass the others as `accounts`). The dates in the examples are only examples.
+3. Ads, one row per account. No `order_by`; follow `next_cursor` to the end. Meta and Google (without Meta drop `leads`, `messaging_conversations`):
 
 ```json get_data
 {
   "fields": ["source", "account_id", "account_name", "account_currency", "spend", "impressions", "conversions", "leads", "messaging_conversations", "app_installs"],
-  "sources": ["facebook_ads", "google_ads", "tiktok_ads"],
+  "sources": ["facebook_ads", "google_ads"],
+  "date_preset": "last_30d"
+}
+```
+
+   TikTok, one row per account and campaign type: results come from the `auction` rows, the other rows are GMV Max spend, shown apart:
+
+```json get_data
+{
+  "fields": ["source", "account_id", "account_name", "account_currency", "campaign_type", "spend", "impressions", "conversions", "leads", "messaging_conversations", "app_installs"],
+  "sources": ["tiktok_ads"],
   "date_preset": "last_30d"
 }
 ```
 
 4. The same for the period before. Match on `source` and `account_id`.
-5. The other sources, one call each, `account_id` and `account_name` in `fields`: `ga4` `sessions`, `key_events`; `search_console` `clicks`, `impressions`; `facebook_page`, `instagram`, `tiktok_organic` `views`, `engagements`; `youtube` `views`; `google_business` `impressions`, `call_clicks`. YouTube and Google Business Profile are each queried alone.
+
+   **Results** are four separate counts: `conversions` (Meta: purchases), `leads`, `messaging_conversations`, `app_installs`. Show each in its own column and never add them.
+5. The other sources, one call each, `account_id` and `account_name` in `fields`: `ga4` `sessions`, `key_events`; `search_console` `clicks`, `impressions`; `facebook_page`, `instagram`, `tiktok_organic` `views`, `engagements`; `youtube` `views`; `google_business` `impressions`, `call_clicks`. YouTube and Google Business Profile are each queried alone. These publish late: end each on its last day with values (adgom-insights).
 6. Flags (defaults; the user can change them):
-   - **Data:** `account_needs_reauth`, `account_error`, `backfilling`, or `data_through` more than 3 days old.
+   - **Data:** `account_needs_reauth`, `account_error`, `backfilling`, or `data_through` before yesterday (no change of that account is judged).
    - **Stopped:** nothing in this period, something before.
-   - **Spend without results:** spend and 0 in all of `conversions`, `leads`, `messaging_conversations`, `app_installs`.
-   - **Big change:** spend, results or the source's main measure up or down more than 30%.
+   - **Spend without results:** spend (TikTok: auction spend) and 0 in all four results.
+   - **Big change:** spend, any one result column or the source's main measure up or down more than 30%.
    - Under 1,000 impressions: too little data, no flag on results.
 
 ## Answer
 
-| Client or account | Source | Currency | Spend | Change | Results | Change | Data up to | Flags |
-|---|---|---|---|---|---|---|---|---|
+| Client or account | Source | Currency | Spend | Purchases / conversions | Leads | Conversations | Installs | Data up to | Flags |
+|---|---|---|---|---|---|---|---|---|---|
 
-Accounts with flags first, data problems at the top (their numbers are not to be trusted). Subtotals only per client and currency. Then the three accounts to open first, and which skill goes deeper, such as adgom-wasted-spend.
+Give each number with its change. Accounts with flags first, data problems at the top (their numbers are not to be trusted). Subtotals only per client and currency. Then the three accounts to open first, and which skill goes deeper, such as adgom-wasted-spend.
 
 ## Limits
 
@@ -64,11 +76,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

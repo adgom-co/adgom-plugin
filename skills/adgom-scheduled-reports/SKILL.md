@@ -1,6 +1,6 @@
 ---
 name: adgom-scheduled-reports
-description: "Write prompts for the assistant's own scheduler: weekly report, pacing check, cost alert. Read only. Use for 'send me a report every Monday', 'alert me when costs rise', 'báo cáo tự động hàng tuần', 'lịch cảnh báo chi phí'; unaccented 'bao cao tu dong hang tuan'."
+description: "Write prompts for the assistant's own scheduler: weekly report, pacing check, cost alert. Read only. Use for 'send me a report every Monday', 'alert me when costs rise', 'báo cáo tự động hàng tuần', 'lịch cảnh báo chi phí'; unaccented 'bao cao tu dong hang tuan', 'lich canh bao chi phi'."
 ---
 
 # Prompts for scheduled reports
@@ -39,8 +39,13 @@ or whose forecast misses the target by more than 10%. Read only: change nothing 
 ```text
 Use AdGom, workspace "<name>". Accounts: <name (id)>, …
 Period: the last 7 complete days; the usual cost is that of the 30 days before them.
-For each account and currency compare cost per result (purchases, leads or installs by objective)
-and list campaigns that spent more than the usual cost with 0 results, or cost over 2 times it.
+Follow "What a result is" in the skill adgom-insights. For each account, currency and goal compare
+cost per result (purchases, leads or app installs) and list campaigns that spent more than the usual
+cost with 0 results, or cost over 2 times it.
+Meta: read messaging_conversations. A campaign with conversations but no purchases or leads is not
+flagged: list it apart with cost per conversation, and keep its spend out of the usual cost.
+TikTok: results and costs only from a call filtered ["campaign_type","eq","auction"];
+show GMV Max spend apart and never flag it as spend without results.
 Campaigns under 1,000 impressions are too little data. If nothing matches, say so in one line.
 If data is missing or old, say that instead of "all good". Read only: change nothing in AdGom.
 ```
@@ -77,11 +82,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

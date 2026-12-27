@@ -12,27 +12,52 @@ The user asks about organic social channels, not ads.
 ## Steps
 
 1. Call `get_sources`, `get_accounts`, then `get_fields` for those connected of `facebook_page`, `instagram`, `tiktok_organic`, `youtube`. None: give `get_connect_url` and stop. `instagram_public` (competitors) only when asked, and apart. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples. YouTube runs 2 to 3 days late: end on its last day with data.
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. Take `data_through` per account from `get_accounts` (an answer gives only the oldest). The period ends yesterday; an account behind that is flagged, its change is not judged, and it is left out of compared totals (pass the others as `accounts`). The dates in the examples are only examples. Every organic source publishes late, so each has its own end: its last day with values, per account:
+
+```json get_data
+{"fields": ["date", "account_id", "views"], "sources": ["instagram"], "date_preset": "last_10d"}
+```
+
+   Both periods of 30 days end on that day and before it. The dates below are examples.
 3. Sums of the period, one call per source, then the same for the period before:
 
 ```json get_data
-{"fields": ["account_id", "views", "engagements", "new_followers", "profile_views"], "sources": ["instagram"], "date_preset": "last_30d"}
-{"fields": ["account_id", "views", "estimated_minutes_watched", "subscribers_gained", "subscribers_lost"], "sources": ["youtube"], "date_preset": "last_30d"}
+{
+  "fields": ["account_id", "views", "engagements", "new_followers", "profile_views"],
+  "sources": ["instagram"],
+  "date_from": "2026-05-28",
+  "date_to": "2026-06-26"
+}
+```
+
+```json get_data
+{
+  "fields": ["account_id", "views", "estimated_minutes_watched", "subscribers_gained", "subscribers_lost"],
+  "sources": ["youtube"],
+  "date_from": "2026-05-28",
+  "date_to": "2026-06-26"
+}
 ```
 
 4. Followers are a total on a day, so keep `date` and take the newest value in each period:
 
 ```json get_data
-{"fields": ["date", "account_id", "followers"], "sources": ["instagram"], "date_preset": "last_30d"}
+{
+  "fields": ["date", "account_id", "followers"],
+  "sources": ["instagram"],
+  "date_from": "2026-05-28",
+  "date_to": "2026-06-26"
+}
 ```
 
-5. Best posts, one call per source (posts published in the period):
+5. Best posts, one call per source (posts published in the period). `post_is_ad` is TikTok only:
 
 ```json get_data
 {
-  "fields": ["date", "account_id", "post_id", "post_type", "post_text", "post_url", "post_views", "post_likes", "post_comments", "post_shares"],
+  "fields": ["date", "account_id", "post_id", "post_type", "post_text", "post_url", "post_is_ad", "post_views", "post_likes", "post_comments", "post_shares"],
   "sources": ["tiktok_organic"],
-  "date_preset": "last_30d",
+  "date_from": "2026-05-28",
+  "date_to": "2026-06-26",
   "order_by": {"field": "post_views"},
   "limit": 5
 }
@@ -41,7 +66,14 @@ The user asks about organic social channels, not ads.
    YouTube videos watched in the period:
 
 ```json get_data
-{"fields": ["account_id", "video_id", "video_title", "video_url", "views", "estimated_minutes_watched", "likes"], "sources": ["youtube"], "date_preset": "last_30d", "order_by": {"field": "views"}, "limit": 5}
+{
+  "fields": ["account_id", "video_id", "video_title", "video_url", "views", "estimated_minutes_watched", "likes"],
+  "sources": ["youtube"],
+  "date_from": "2026-05-28",
+  "date_to": "2026-06-26",
+  "order_by": {"field": "views"},
+  "limit": 5
+}
 ```
 
 6. No rows before: nothing to compare (Instagram and TikTok history starts around the day of connecting; Instagram `new_followers` cover only the last 30 days). Under 1,000 views in the period is too little data for a verdict on a channel. A rate such as engagements / views may be computed from the sums, except for YouTube.
@@ -49,7 +81,7 @@ The user asks about organic social channels, not ads.
 ## Answer
 
 1. Per channel: followers (and change), views, engagements, now and before. Never add channels into one total.
-2. Best posts per channel with links.
+2. Best posts per channel with links, marking those used in ads.
 3. What the best posts share, only as a guess from their type and text.
 4. Dates, `data_through`, warnings (`small_audience` for a small Page).
 
@@ -79,11 +111,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

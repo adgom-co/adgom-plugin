@@ -12,52 +12,74 @@ The user asks what spends badly and could be cut or fixed.
 ## Steps
 
 1. Call `get_sources`, `get_accounts`, then `get_fields` for each ad source (`facebook_ads`, `google_ads`, `tiktok_ads`) that is connected; none: give `get_connect_url` and stop. Work **one account at a time**, adding `accounts` with its `id` to every call: each has its own average and currency. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples.
-3. Averages, one row per account (and per `objective` for Meta and TikTok). Google:
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If this account's `data_through` (from `get_accounts`) is before yesterday, say that it is behind and end its period there with `date_from` and `date_to`. The dates in the examples are only examples.
+3. The average A, one per account, and for Meta and TikTok one per goal. Google:
+
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "spend", "conversions", "cost_per_conversion"],
+     "sources": ["google_ads"],
+     "date_preset": "last_30d"
+   }
+   ```
+
+   Meta. First see which objectives the account has:
+
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "objective", "spend", "conversions", "leads", "app_installs", "messaging_conversations"],
+     "sources": ["facebook_ads"],
+     "date_preset": "last_30d"
+   }
+   ```
+
+   Then, for `OUTCOME_SALES`, A from the `totals` of its campaigns **without the messaging ones** (conversations but no purchases or leads). `cost_per_conversion` in `totals` is A:
+
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "campaign_id", "spend", "conversions", "cost_per_conversion"],
+     "sources": ["facebook_ads"],
+     "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [["conversions", "gt", 0], "or", ["leads", "gt", 0], "or", ["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]],
+     "date_preset": "last_30d",
+     "limit": 1,
+     "totals": true
+   }
+   ```
+
+   `OUTCOME_LEADS`: the same call with that objective and `leads` in `fields`; A = total `spend` / total `leads`. `OUTCOME_APP_PROMOTION` or `APP_INSTALLS`: with `app_installs`. Any other objective: not judged; show its spend and ask what it is for.
+
+   The messaging campaigns, always listed apart with cost per conversation (`spend` / `messaging_conversations`) and the question what they are for:
+
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "campaign_id", "objective", "spend", "messaging_conversations"],
+     "sources": ["facebook_ads"],
+     "filter": [["messaging_conversations", "gt", 0], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["leads", "eq", 0], "or", ["leads", "null"]]],
+     "date_preset": "last_30d",
+     "order_by": {"field": "spend"},
+     "limit": 100
+   }
+   ```
+
+   TikTok, without GMV Max, one row per objective; A is its `cost_per_conversion`:
+
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "objective", "spend", "conversions", "cost_per_conversion"],
+     "sources": ["tiktok_ads"],
+     "filter": ["campaign_type", "eq", "auction"],
+     "date_preset": "last_30d"
+   }
+   ```
+
+   No results (A empty, or a total of 0): there is no average, so say so and judge nothing of that goal. Say how many results each A rests on.
+4. Flag a campaign when (spend > A **and** 0 results) **or** cost per result > 2 × A. Messaging campaigns are never flagged. Meta sales, with A = 250000 (the server filters):
 
 ```json get_data
 {
-  "fields": ["account_id", "account_currency", "spend", "conversions", "cost_per_conversion"],
-  "sources": ["google_ads"],
-  "date_preset": "last_30d"
-}
-```
-
-   Meta:
-
-```json get_data
-{
-  "fields": ["account_id", "account_currency", "objective", "spend", "conversions", "cost_per_conversion", "leads", "app_installs"],
+  "fields": ["account_currency", "account_id", "campaign_id", "impressions", "spend", "conversions", "cost_per_conversion"],
   "sources": ["facebook_ads"],
-  "date_preset": "last_30d"
-}
-```
-
-   TikTok, without GMV Max:
-
-```json get_data
-{
-  "fields": ["account_id", "account_currency", "objective", "spend", "conversions", "cost_per_conversion"],
-  "sources": ["tiktok_ads"],
-  "filter": ["campaign_type", "eq", "auction"],
-  "date_preset": "last_30d"
-}
-```
-
-   The average A of a row is its `cost_per_conversion`. For Meta:
-   - `OUTCOME_SALES`: the result is `conversions` (purchases).
-   - `OUTCOME_LEADS`: A = `spend` / `leads`.
-   - `OUTCOME_APP_PROMOTION`, `APP_INSTALLS`: A = `spend` / `app_installs`.
-   - Any other objective: not judged; show its spend and ask what result it is for.
-
-   No results in a row (A empty or a division by 0): there is no average, so say so and judge nothing of that row. Say how many results each A rests on.
-4. Flag a campaign when (spend > A **and** 0 results) **or** cost per result > 2 × A. For a purchase average, let the server filter (here A = 250000):
-
-```json get_data
-{
-  "fields": ["account_currency", "account_id", "campaign_id", "campaign_name", "impressions", "spend", "conversions", "cost_per_conversion"],
-  "sources": ["facebook_ads"],
-  "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]]], "or", ["cost_per_conversion", "gt", 500000]]],
+  "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"], "or", ["leads", "gt", 0]]], "or", ["cost_per_conversion", "gt", 500000]]],
   "date_preset": "last_30d",
   "order_by": {"field": "spend"},
   "limit": 100,
@@ -65,11 +87,13 @@ The user asks what spends badly and could be cut or fixed.
 }
 ```
 
-   - Google: the same without the `objective` condition. TikTok: `["campaign_type", "eq", "auction"]` and the row's `objective`.
-   - Meta leads and app installs: the server has no such cost field to filter on. Read the campaigns of that objective (`fields` with `leads` or `app_installs`, `order_by` spend, `limit` 1000) and apply the rule yourself.
+   - Google: `sources` `["google_ads"]` and `filter` `[[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]]], "or", ["cost_per_conversion", "gt", 500000]]`.
+   - TikTok: `["campaign_type", "eq", "auction"]`, `"and"`, `["objective", "eq", …]` of the row, `"and"`, then the Google filter as a group.
+   - Meta leads and app installs: the server has no such cost field to filter on. Read the campaigns of that objective (`fields` with `conversions`, `leads` or `app_installs`, `messaging_conversations`; `order_by` spend, `limit` 1000) and apply the rule yourself, leaving the messaging ones out.
    - `truncated` true: you hold the most expensive; say so. `totals` gives the flagged spend in full.
+   - Then the names of the flagged ids, as under "Renames" in adgom-insights.
 5. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
-6. For the flagged campaigns read the period before (`filter` `campaign_id` `in` the ids, same `fields`), to say whether this is new or lasting. For more detail repeat step 4 with `ad_id` and `ad_name` instead of the campaign fields (TikTok ads then take no `campaign_type` condition: they hold no GMV Max). Keep A from the campaigns.
+6. For the flagged campaigns read the period before (`filter` `campaign_id` `in` the ids, same `fields`, no name fields), to say whether this is new or lasting. For more detail repeat step 4 with `ad_id` instead of `campaign_id` (names looked up afterwards) (TikTok ads then take no `campaign_type` condition: they hold no GMV Max). Keep A from the campaigns.
 
 ## Answer
 
@@ -78,7 +102,7 @@ Per currency and account: A, the flagged total, then
 | Campaign | Spend | Results | Cost per result | × average | Before | Why flagged |
 |---|---|---|---|---|---|---|
 
-Then campaigns not judged (objective, too little data). Next steps to do by hand: check the conversion tracking first, then the audience, the ad and the landing page; lower the budget or pause.
+Then the messaging campaigns with cost per conversation, and campaigns not judged (objective, too little data). Next steps to do by hand: check the conversion tracking first, then the audience, the ad and the landing page; lower the budget or pause.
 
 ## Limits
 
@@ -106,11 +130,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

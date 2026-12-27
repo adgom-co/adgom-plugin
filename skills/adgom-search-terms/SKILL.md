@@ -12,7 +12,7 @@ The user wants to clean up or extend the keywords of Google Ads from what people
 ## Steps
 
 1. Call `get_sources`, `get_accounts`, then `get_fields` with `source` `google_ads`. Not connected: give `get_connect_url` and stop. No other platform has search terms here. Work one account at a time with `accounts`. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days unless asked otherwise (end on `data_through` if older; at most 90 days of terms exist).
+2. **Period:** the last 30 complete days unless asked otherwise (end on this account's `data_through` if it is behind, and say so; at most 90 days of terms exist).
 3. The account's average cost per conversion A:
 
 ```json get_data
@@ -59,7 +59,9 @@ The user wants to clean up or extend the keywords of Google Ads from what people
 }
 ```
 
-   - Buy list: drop terms that are `ADDED` or `ADDED_EXCLUDED` anywhere.
+   - A term can also carry an old status on older days.
+   - Buy list: drop terms that are `ADDED`, `EXCLUDED` or `ADDED_EXCLUDED` in any row.
+   - Exclude list: drop terms that are `EXCLUDED` or `ADDED_EXCLUDED` in any row.
    - Exclude list: move terms that are `ADDED` anywhere to a third list, "your own keywords that do not convert": pausing is the choice there, not excluding.
 7. The rule on spend and conversions decides here; do not drop terms for having under 1,000 impressions (few terms have that many). Show impressions and clicks, and call a term with very few clicks weak evidence.
 
@@ -100,11 +102,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

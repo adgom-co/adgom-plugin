@@ -1,6 +1,6 @@
 ---
 name: adgom-insights
-description: "Answer questions about AdGom data: ads, GA4, search and social numbers, campaigns, spend, ROAS, traffic. Use for 'how did my campaigns do', 'chi phí quảng cáo', 'báo cáo chiến dịch', 'hiệu quả quảng cáo'; unaccented 'chi phi quang cao', 'bao cao chien dich', 'hieu qua quang cao'."
+description: "Answer questions about AdGom data: ads, GA4, search and social numbers, campaigns, spend, ROAS, traffic. Use for 'how did my campaigns do', 'chi phí quảng cáo', 'hiệu quả quảng cáo'; unaccented 'chi phi quang cao', 'hieu qua quang cao'."
 ---
 
 # AdGom insights
@@ -88,14 +88,32 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->
+
+## Results, names and late data
+
+**What a result is.** Judge campaigns by their goal; cost per result = spend of the campaigns of one goal / their results.
+
+- `facebook_ads`: `OUTCOME_SALES` → purchases (`conversions`), `OUTCOME_LEADS` → `leads`, `OUTCOME_APP_PROMOTION` or `APP_INSTALLS` → `app_installs`; another `objective` has no result here. A campaign with `messaging_conversations` but no purchases or leads is a messaging campaign: give its cost per conversation, ask what it is for, and keep its spend out of the cost per purchase or lead. So `cost_per_conversion` of a whole Meta account also carries the spend of campaigns that do not sell.
+- `tiktok_ads`: campaign `spend` includes GMV Max, whose clicks and conversions are empty. Take results and ratios from a call filtered `["campaign_type", "eq", "auction"]`, and show GMV Max spend apart.
+
+**Renames.** Rows are grouped by names too, so a renamed campaign, ad group or ad can give several rows of one id, also inside one period: add their sums and recompute the ratios from the sums. Where a filter or a ranking judges each row, and in calls for an earlier period, ask for ids without names. Then look the names up and take the first row of each id:
+
+```json get_data
+{"fields": ["date", "campaign_id", "campaign_name", "spend", "account_currency"], "sources": ["facebook_ads"], "filter": ["campaign_id", "in", ["111", "222"]], "date_preset": "last_30d", "order_by": {"field": "date"}, "limit": 1000}
+```
+
+**Accounts behind.** `data_through` of an answer is that of its oldest account: take it per account from `get_accounts`. A current account's period ends yesterday. An account whose `data_through` is earlier is behind: flag it, do not judge its change, and leave it out of compared totals.
+
+**Late sources.** Organic sources and Search Console publish late: TikTok organic 24 to 48 hours, Instagram up to 48 hours, a Facebook Page a day or two, YouTube and Search Console 2 to 3 days, Google Business Profile more at times. End both periods on the last day that has values of that source, found by reading `date` and its main metric for `last_10d`.
 
 ## Warnings, codes and thresholds
 

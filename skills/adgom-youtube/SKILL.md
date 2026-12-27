@@ -28,7 +28,7 @@ Reading or explaining a YouTube channel and its videos: the source `youtube`. On
 - **The last 2 or 3 days are missing.** Days are Pacific days.
 - `subscriber_count` is today's total, rounded by YouTube; growth is `subscribers_gained` minus `subscribers_lost`.
 - Do not compute ratios or new metrics from YouTube numbers (YouTube's policy), and do not add the averages: `average_view_duration` is in seconds.
-- Videos add up to less than the channel. What counts as a view changed on 2025-04-30 (Shorts) and 2026-08-27, and changes again on 2026-11-16: do not read a jump across these days as growth.
+- Videos add up to less than the channel. What counts as a view changed on 2025-04-30 (Shorts), 2026-08-27 and 2026-11-16: do not read a jump across these days as growth.
 
 Channel by day:
 
@@ -88,11 +88,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

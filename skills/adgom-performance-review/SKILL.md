@@ -12,49 +12,115 @@ The user wants the whole picture, not one campaign or one platform.
 ## Steps
 
 1. Call `get_sources`, then `get_accounts`. Review every source with a selected account, except `instagram_public` (other companies). Name the usual sources that are missing and give `get_connect_url`. Call `get_fields` for each source. In `sources` name only connected ones, and ask only for fields that one of them has, or the call fails. For paging, filters and matching two periods follow the skill adgom-insights.
-2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. If `data_through` is before yesterday, end the period on `data_through` and set `date_from` and `date_to` yourself. The dates in the examples are only examples. `search_console` and `youtube` run 2 to 3 days late: find their last day with data and give them their own two periods of 30 days, and say so; `google_business` may lack its latest days too.
-3. One call per block and per period, only for connected sources. Ads:
+2. **Period:** the last 30 complete days against the 30 days before, unless asked otherwise. Today is never complete. Take `data_through` per account from `get_accounts` (an answer gives only the oldest). The period ends yesterday; an account behind that is flagged, its change is not judged, and it is left out of compared totals (pass the others as `accounts`). The dates in the examples are only examples. Every organic source and Search Console publish late: give each its own two periods, ending on its last day with values:
 
 ```json get_data
-{
-  "fields": ["source", "account_id", "account_currency", "spend", "impressions", "clicks", "conversions", "cost_per_conversion"],
-  "sources": ["facebook_ads", "google_ads", "tiktok_ads"],
-  "date_preset": "last_30d"
-}
+{"fields": ["date", "account_id", "views"], "sources": ["instagram"], "date_preset": "last_10d"}
 ```
 
-   For `facebook_ads` also read `leads`, `messaging_conversations` and `app_installs`: its `conversions` are purchases only.
+   (`search_console`: `clicks`; `google_business`: `impressions`.)
+3. One call per block and per period, only for connected sources. Ads:
+
+   Google, per account:
+
+   ```json get_data
+   {
+     "fields": ["account_currency", "account_id", "spend", "impressions", "clicks", "conversions"],
+     "sources": ["google_ads"],
+     "date_from": "2026-05-31",
+     "date_to": "2026-06-29"
+   }
+   ```
+
+   Meta, per campaign, to know each goal (follow `next_cursor`):
+
+   ```json get_data
+   {
+     "fields": ["account_currency", "account_id", "campaign_id", "objective", "spend", "impressions", "clicks", "conversions", "leads", "messaging_conversations", "app_installs"],
+     "sources": ["facebook_ads"],
+     "date_from": "2026-05-31",
+     "date_to": "2026-06-29",
+     "limit": 1000
+   }
+   ```
+
+   TikTok results and ratios, then all its spend by type (rows that are not `auction` are GMV Max spend, shown apart):
+
+   ```json get_data
+   {
+     "fields": ["account_currency", "account_id", "objective", "spend", "impressions", "clicks", "conversions"],
+     "sources": ["tiktok_ads"],
+     "filter": ["campaign_type", "eq", "auction"],
+     "date_from": "2026-05-31",
+     "date_to": "2026-06-29"
+   }
+   ```
+
+   ```json get_data
+   {
+     "fields": ["account_currency", "account_id", "campaign_type", "spend"],
+     "sources": ["tiktok_ads"],
+     "date_from": "2026-05-31",
+     "date_to": "2026-06-29"
+   }
+   ```
+
+   Goals follow "What a result is" in adgom-insights: give spend, results and cost per result **per goal**. Meta's `cost_per_conversion` over a whole account would count the spend of campaigns that do not sell.
 
    Website (`ga4`), then the same with `session_default_channel_group` for where the change comes from:
 
-```json get_data
-{
-  "fields": ["account_id", "account_currency", "sessions", "engaged_sessions", "key_events", "purchase_revenue"],
-  "sources": ["ga4"],
-  "date_preset": "last_30d"
-}
-```
+   ```json get_data
+   {
+     "fields": ["account_id", "account_currency", "sessions", "engaged_sessions", "key_events", "purchase_revenue"],
+     "sources": ["ga4"],
+     "date_from": "2026-05-31",
+     "date_to": "2026-06-29"
+   }
+   ```
 
    Search (`search_console`):
 
-```json get_data
-{"fields": ["account_id", "clicks", "impressions", "ctr", "position"], "sources": ["search_console"], "date_from": "2026-05-28", "date_to": "2026-06-26"}
-```
+   ```json get_data
+   {
+     "fields": ["account_id", "clicks", "impressions", "ctr", "position"],
+     "sources": ["search_console"],
+     "date_from": "2026-05-28",
+     "date_to": "2026-06-26"
+   }
+   ```
 
-   Social, one call per source (`facebook_page`, `instagram`, `tiktok_organic`):
+   Social, one call per source (`facebook_page`, `instagram`, `tiktok_organic`), with that source's dates:
 
-```json get_data
-{"fields": ["account_id", "views", "engagements", "new_followers"], "sources": ["facebook_page"], "date_preset": "last_30d"}
-```
+   ```json get_data
+   {
+     "fields": ["account_id", "views", "engagements", "new_followers"],
+     "sources": ["facebook_page"],
+     "date_from": "2026-05-28",
+     "date_to": "2026-06-26"
+   }
+   ```
 
    YouTube and Google Business Profile, each alone:
 
-```json get_data
-{"fields": ["account_id", "views", "estimated_minutes_watched", "subscribers_gained", "subscribers_lost"], "sources": ["youtube"], "date_preset": "last_30d"}
-{"fields": ["account_id", "impressions", "call_clicks", "website_clicks", "direction_requests"], "sources": ["google_business"], "date_preset": "last_30d"}
-```
+   ```json get_data
+   {
+     "fields": ["account_id", "views", "estimated_minutes_watched", "subscribers_gained", "subscribers_lost"],
+     "sources": ["youtube"],
+     "date_from": "2026-05-28",
+     "date_to": "2026-06-26"
+   }
+   ```
 
-4. The previous period is the same call with `date_from` and `date_to` of the 30 days before the first call's `date_from`.
+   ```json get_data
+   {
+     "fields": ["account_id", "impressions", "call_clicks", "website_clicks", "direction_requests"],
+     "sources": ["google_business"],
+     "date_from": "2026-05-28",
+     "date_to": "2026-06-26"
+   }
+   ```
+
+4. The previous period is the same call with the 30 days before that block's `date_from`.
 5. Change = (now − before) / before. A source with no rows before has nothing to compare (say why if a warning explains it). Instagram `new_followers` exist only for the last 30 days, so give no change for them. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
 6. For the two or three largest changes, look one level down (campaigns, channels, posts) before explaining them.
 
@@ -92,11 +158,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

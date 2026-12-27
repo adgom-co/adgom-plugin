@@ -56,7 +56,7 @@ The user asks whether this month's spend will meet, miss or pass the plan.
 }
 ```
 
-   - No rows today: use `date_preset` `last_7dT` and keep, per campaign or ad set, only the rows of the newest `date`. None at all: budgets are unknown, not 0.
+   - **A reading is missing** (Google or Meta: an account has no row for today): repeat that call with `date_preset` `last_7dT` and **without the status filter** (`limit` 1000). Take the newest `date` among all rows of the account, keep only the rows of that day, and of those the `ENABLED` (Google) or `ACTIVE` (Meta) ones. Never take the newest row of each campaign: one paused since would still count. No row in 7 days: budgets are unknown, not 0.
    - Follow `next_cursor` to the last page before adding.
    - Lifetime budgets are not daily: list them with `budget_remaining`, and say the forecast leaves them out.
 6. Per account, in its currency:
@@ -101,11 +101,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

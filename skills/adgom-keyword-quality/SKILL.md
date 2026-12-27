@@ -1,6 +1,6 @@
 ---
 name: adgom-keyword-quality
-description: "Google Ads keywords with a low quality score, and impression share lost to budget or to rank. Use for 'quality score', 'why do my ads not show', 'điểm chất lượng từ khóa', 'tỷ lệ hiển thị bị mất'; unaccented 'diem chat luong tu khoa', 'hien thi bi mat'."
+description: "Google Ads keywords with a low quality score, and impression share lost to budget or to rank. Use for 'quality score', 'why do my ads not show', 'điểm chất lượng từ khóa', 'tỷ lệ hiển thị bị mất'; unaccented 'diem chat luong tu khoa', 'ty le hien thi bi mat'."
 ---
 
 # Keyword quality and lost impression share
@@ -17,13 +17,21 @@ The user asks about the health of Google search keywords, or why ads are missing
 
 ```json get_data
 {
-  "fields": ["account_currency", "account_id", "campaign_id", "campaign_name", "ad_group_id", "ad_group_name", "keyword_id", "keyword_text", "keyword_match_type", "keyword_status", "impressions", "spend", "conversions"],
+  "fields": ["account_currency", "account_id", "campaign_id", "ad_group_id", "keyword_id", "impressions", "spend", "conversions"],
   "sources": ["google_ads"],
   "filter": ["impressions", "gte", 1000],
   "date_preset": "last_30d",
   "order_by": {"field": "spend"},
   "limit": 200
 }
+```
+
+   `truncated` true: only the 200 keywords that spent most were read; say so, and that bands count only those.
+
+   Their words and names, newest first; take the first row of each `ad_group_id` and `keyword_id`:
+
+```json get_data
+{"fields": ["date", "account_id", "campaign_name", "ad_group_id", "ad_group_name", "keyword_id", "keyword_text", "keyword_match_type", "keyword_status"], "sources": ["google_ads"], "filter": ["keyword_id", "in", ["111", "222"]], "date_preset": "last_30d", "order_by": {"field": "date"}, "limit": 1000}
 ```
 
    No rows: say that no keyword has enough data, and offer a lower limit. Mention that keywords under the limit were left out.
@@ -92,11 +100,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

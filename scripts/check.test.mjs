@@ -203,7 +203,7 @@ test('fails for a symlink, an executable or a large file', (t) => {
 // description with and without accents.
 const core = {
   'adgom-get-started': { tools: ['get_sources', 'get_accounts', 'get_connect_url', 'get_data'], vi: ['bắt đầu', 'bat dau'] },
-  'adgom-insights': { tools: ['get_fields', 'get_data', 'order_by', 'show_report'], vi: ['chiến dịch', 'chien dich'] },
+  'adgom-insights': { tools: ['get_fields', 'get_data', 'order_by', 'show_report'], vi: ['chi phí quảng cáo', 'chi phi quang cao'] },
   'adgom-connect': { tools: ['get_connect_url', 'select_accounts', 'deselect_accounts'], vi: ['kết nối', 'ket noi'] },
   'adgom-custom-fields': { tools: ['preview_custom_field', 'create_custom_field'], vi: ['trường tùy chỉnh', 'truong tuy chinh'] },
   'adgom-export': {
@@ -274,22 +274,22 @@ for (const [source, vi] of Object.entries(sources)) {
 // Each workflow skill, what it must say of its rule, and a phrase of its
 // description with and without accents.
 const workflows = {
-  'campaign-report': [/previous|before/, 'so sánh chiến dịch', 'so sanh chien dich'],
+  'campaign-report': [/previous|before/, 'báo cáo chiến dịch', 'bao cao chien dich', 'so sanh chien dich'],
   'performance-review': [/previous|before/, 'đánh giá tổng thể', 'danh gia tong the'],
   'client-report': [/last 7 complete days/, 'gửi khách hàng', 'gui khach hang'],
   'wasted-spend': [/2 × A/, 'lãng phí', 'lang phi'],
   'search-terms': [/"EXCLUDED"[\s\S]*one term a line/, 'từ khóa phủ định', 'tu khoa phu dinh'],
-  'keyword-quality': [/1–4 low, 5–6 middle, 7–10 good/, 'điểm chất lượng', 'diem chat luong'],
+  'keyword-quality': [/1–4 low, 5–6 middle, 7–10 good/, 'điểm chất lượng', 'diem chat luong', 'ty le hien thi bi mat'],
   'creative-fatigue': [/at least 20%[\s\S]*at least 20%/, 'bị nhàm', 'bi nham'],
-  'winning-ads': [/at least 10 results[\s\S]*0\.8 × A/, 'hiệu quả nhất', 'hieu qua nhat'],
+  'winning-ads': [/at least 10 results[\s\S]*0\.8 × A/, 'hiệu quả nhất', 'hieu qua nhat', 'nen tang ngan sach cho dau'],
   'budget-split': [/never add or convert currencies/i, 'chia ngân sách', 'chia ngan sach'],
   pacing: [/each `budget_id` once[\s\S]*n under 3: no forecast/, 'tiến độ chi tiêu', 'tien do chi tieu'],
-  'ads-vs-ga4': [/session_campaign_name/, 'đối chiếu', 'doi chieu'],
-  'paid-vs-organic': [/test, not to stop/, 'trùng nhau', 'trung SEO'],
+  'ads-vs-ga4': [/session_campaign_name/, 'đối chiếu', 'doi chieu', 'nhap chuot khong thanh truy cap'],
+  'paid-vs-organic': [/test, not to stop/, 'trùng nhau', 'trung nhau', 'tra tien cho tu khoa da co thu hang'],
   seo: [/4 to under 7, 7 to under 11, 11 to 15/, 'cơ hội SEO', 'co hoi SEO'],
   'social-report': [/totals since publishing/, 'mạng xã hội', 'mang xa hoi'],
-  'account-review': [/Flags/, 'rà soát', 'ra soat'],
-  'scheduled-reports': [/Read only: change nothing/, 'tự động hàng tuần', 'tu dong hang tuan'],
+  'account-review': [/Flags/, 'rà soát', 'ra soat', 'khach hang nao co van de'],
+  'scheduled-reports': [/Read only: change nothing/, 'tự động hàng tuần', 'tu dong hang tuan', 'lich canh bao chi phi'],
 };
 
 for (const [name, [rule, ...vi]] of Object.entries(workflows)) {

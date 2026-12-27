@@ -69,7 +69,7 @@ Then the converting landing pages. Next steps by hand: rewrite the title and des
 ## Limits
 
 - "Extra clicks if the CTR reached the group's" is a rough guess; if you give it, call it that.
-- Only the top queries of each day are kept and rare ones are hidden. No search volume, competitors or other search engines.
+- AdGom keeps the queries with the **most clicks** of each day (5,000 by default) and Google hides rare ones: on a large site a query with many impressions and no click may be missing altogether, and no call brings it back. No search volume, competitors or other search engines.
 
 ## Rules
 
@@ -91,11 +91,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

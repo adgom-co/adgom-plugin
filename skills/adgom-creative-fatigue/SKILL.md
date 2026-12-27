@@ -17,7 +17,7 @@ The user asks which ads to refresh, or why CTR falls.
 
 ```json get_data
 {
-  "fields": ["account_currency", "account_id", "campaign_name", "ad_id", "ad_name", "impressions", "spend", "ctr"],
+  "fields": ["account_currency", "account_id", "ad_id", "impressions", "spend", "ctr"],
   "sources": ["facebook_ads"],
   "filter": ["impressions", "gte", 1000],
   "date_from": "2026-06-23",
@@ -44,6 +44,7 @@ The user asks which ads to refresh, or why CTR falls.
 ```
 
    Per ad and window take the **middle value (median) of the daily frequencies**. Do not average them and do not add reach.
+   Then the names of the ads to report (`ad_id`, `ad_name`, `campaign_name`), as under "Renames" in adgom-insights.
 7. **Fatigued:** CTR down at least 20% **and** that daily frequency up at least 20%. CTR down alone: "clicking less, daily frequency flat". The limits are defaults.
 
 For TikTok the calls are the same with `sources` `["tiktok_ads"]`; its ads have no GMV Max rows.
@@ -83,11 +84,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

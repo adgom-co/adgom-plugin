@@ -41,7 +41,7 @@ The user wants data in a spreadsheet, on a schedule, or asks about, runs, pauses
 
 4. Show the `preview`: spreadsheet and tab (new or existing), `columns`, `key_columns`, `schedule`, `history_days`. Say that the first run starts right after creation. Wait for a yes.
 5. Call again with the same arguments and the `confirmation_token`. Check the result with `get_destination_tasks`.
-6. An error with `details.spreadsheet` means that the new spreadsheet exists. Go on with `spreadsheet.id` set to its `id` and without `new_title`, from step 3. On `outcome_unknown`, first check `get_destination_tasks`: the task may be there.
+6. An error with `details.spreadsheet` means that the new spreadsheet exists. Go on with `spreadsheet.id` set to its `id` and without `new_title`, from step 3. On `outcome_unknown`, also the answer to a token sent a second time, first check `get_destination_tasks`: the task may be there.
 
 ### Run, pause, resume
 
@@ -78,11 +78,12 @@ These rules hold for every AdGom answer and change.
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
     - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
-    - `outcome_unknown`: the change may have been made. Never repeat it blindly: first check `get_change_history`,
-      `get_destination_tasks` or the place the message names, such as Google Drive.
+    - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
+      Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
+      names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
-      Then, as on `confirmation_stale`, start again with the first call and show the new preview.
+    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
+      nothing was changed; start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->
