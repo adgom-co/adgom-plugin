@@ -9,7 +9,16 @@ export const RULES_END = '<!-- rules:end -->';
 
 const schema = 'https://agent-plugins.org/schemas/1.0.0';
 
-function manifests(c) {
+// Claude's agents sit outside agents/, which Gemini CLI reads with another format.
+export const AGENTS_DIR = 'claude/agents';
+
+export function agentFiles(root) {
+  const dir = join(root, AGENTS_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => name.endsWith('.md')).sort().map((name) => `${AGENTS_DIR}/${name}`);
+}
+
+function manifests(c, agents) {
   const { name, displayName, version, description, author, homepage, repository, license, keywords, serverUrl } = c;
   const { privacyPolicyUrl, termsOfServiceUrl } = c;
   const about = { homepage, repository, license, keywords };
@@ -21,6 +30,7 @@ function manifests(c) {
     '.claude-plugin/plugin.json': {
       name, displayName, version, description, author, ...about, icon: './assets/icon.png',
       privacyPolicyUrl, termsOfServiceUrl,
+      ...(agents.length ? { agents: agents.map((path) => `./${path}`) } : {}),
     },
     '.claude-plugin/marketplace.json': {
       name,
@@ -59,7 +69,7 @@ function withRules(text, rules) {
 export function planned(root) {
   const config = JSON.parse(readFileSync(join(root, 'plugin.config.json'), 'utf8'));
   const out = new Map();
-  for (const [path, value] of Object.entries(manifests(config))) {
+  for (const [path, value] of Object.entries(manifests(config, agentFiles(root)))) {
     out.set(path, `${JSON.stringify(value, null, 2)}\n`);
   }
   const rules = readFileSync(join(root, 'shared', 'rules.md'), 'utf8').trim();

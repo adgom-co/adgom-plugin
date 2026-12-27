@@ -19,5 +19,10 @@
   ],
   "icon": "./assets/icon.png",
   "privacyPolicyUrl": "https://adgom.co/en/privacy/",
-  "termsOfServiceUrl": "https://adgom.co/en/terms/"
+  "termsOfServiceUrl": "https://adgom.co/en/terms/",
+  "agents": [
+    "./claude/agents/marketing-analyst.md",
+    "./claude/agents/portfolio-analyst.md",
+    "./claude/agents/social-media-analyst.md"
+  ]
 }

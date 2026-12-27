@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmodSync, symlinkSync } from 'node:fs';
+import { chmodSync, readdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -310,4 +310,51 @@ test('the package has exactly the 33 skills', () => {
 
 test('fails for a skill that is required and missing', (t) => {
   assert.ok(check(pkg(t), ['adgom-connect', 'adgom-pacing']).some((p) => /adgom-pacing.*missing/.test(p)));
+});
+
+// Commands and agents: pointers to skills, with no tool that changes anything.
+const command = (body, head = 'description: "Run it."\ndisable-model-invocation: true') => `---\n${head}\n---\n\n${body}\n`;
+const agent = (tools, name = 'analyst') => `---\nname: ${name}\ndescription: "Analyses."\ntools: ${tools}\n---\n\nFollow the skill adgom-connect.\n`;
+
+function withFile(t, path, text) {
+  const dir = pkg(t);
+  write(dir, path, text);
+  build(dir);
+  return dir;
+}
+
+test('passes a command and an agent that reads', (t) => {
+  const dir = withFile(t, 'commands/setup.md', command('Follow the skill adgom-connect.'));
+  write(dir, 'claude/agents/analyst.md', agent('Skill, mcp__plugin_adgom_adgom__get_data, mcp__adgom__get_data'));
+  build(dir);
+  assert.deepEqual(check(dir), []);
+  assert.deepEqual(readJSON(dir, '.claude-plugin/plugin.json').agents, ['./claude/agents/analyst.md']);
+});
+
+for (const [what, path, text, pattern] of [
+  ['a command of two lines', 'commands/a.md', command('Follow the skill adgom-connect.\nNever add currencies.'), /a\.md.*one line/],
+  ['a command that names no skill', 'commands/a.md', command('Do a report.'), /a\.md.*names no skill/],
+  ['a command without a description', 'commands/a.md', command('Follow the skill adgom-connect.', 'disable-model-invocation: true'), /a\.md.*description/],
+  ['a command that the model can call', 'commands/a.md', command('Follow the skill adgom-connect.', 'description: "Run."'), /a\.md.*disable-model-invocation/],
+  ['an agent with a tool that changes', 'claude/agents/analyst.md', agent('Skill, mcp__adgom__select_accounts'), /analyst\.md.*select_accounts.*read/],
+  ['an agent with a tool of another kind', 'claude/agents/analyst.md', agent('Bash'), /analyst\.md.*Bash/],
+  ['an agent with every tool of the server', 'claude/agents/analyst.md', agent('mcp__adgom__*'), /analyst\.md.*read/],
+  ['an agent that inherits every tool', 'claude/agents/analyst.md', agent('').replace('tools: \n', ''), /analyst\.md.*tools/],
+  ['an agent named unlike its file', 'claude/agents/analyst.md', agent('Skill', 'other'), /analyst\.md.*name/],
+  ['an agent where Gemini CLI reads', 'agents/analyst.md', agent('Skill'), /agents\/analyst\.md.*claude\/agents/],
+]) {
+  test(`fails for ${what}`, (t) => fails(withFile(t, path, text), pattern));
+}
+
+test('has a command for setup, sources and each workflow', () => {
+  const want = ['setup', 'sources', ...Object.keys(workflows)].map((n) => `${n}.md`).sort();
+  assert.deepEqual(readdirSync(join(root, 'commands')).sort(), want);
+  for (const name of Object.keys(workflows)) {
+    assert.match(read(root, `commands/${name}.md`), new RegExp(`\\badgom-${name}\\b`));
+  }
+});
+
+test('has the three agents', () => {
+  assert.deepEqual(readdirSync(join(root, 'claude/agents')).sort(),
+    ['marketing-analyst.md', 'portfolio-analyst.md', 'social-media-analyst.md']);
 });

@@ -5,7 +5,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { isCurrent, planned, RULES_END, RULES_START, skillNames } from './build.mjs';
+import { AGENTS_DIR, agentFiles, isCurrent, planned, RULES_END, RULES_START, skillNames } from './build.mjs';
 
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 256 * 1024;
@@ -181,6 +181,45 @@ function checkSkills(root, required, report) {
     }
     if (!text.includes(RULES_START) || text.indexOf(RULES_END) < text.indexOf(RULES_START)) {
       report(path, 'lacks the markers of the rules block');
+    }
+  }
+}
+
+// What an agent may use: the server's read-only tools, under the plugin's server
+// and under one that the user added, and loading a skill.
+const READ_TOOLS = `get_sources get_accounts get_fields get_data show_report get_saved_queries
+  get_destination_tasks get_destinations preview_custom_field get_change_history get_plan get_connect_url`.split(/\s+/);
+const AGENT_TOOLS = new Set(['Skill', 'Read',
+  ...['mcp__adgom__', 'mcp__plugin_adgom_adgom__'].flatMap((prefix) => READ_TOOLS.map((tool) => prefix + tool))]);
+
+// The .md files of a folder, as paths.
+const markdownIn = (root, folder) => (existsSync(join(root, folder))
+  ? readdirSync(join(root, folder)).filter((name) => name.endsWith('.md')).map((name) => `${folder}/${name}`)
+  : []);
+
+// Commands and agents only point at skills: their rules are those of the skills.
+function checkPointers(root, report) {
+  for (const path of markdownIn(root, 'agents')) report(path, `is read by Gemini CLI: put it in ${AGENTS_DIR}`);
+  for (const path of [...markdownIn(root, 'commands'), ...agentFiles(root)]) {
+    const text = readFileSync(join(root, path), 'utf8');
+    const meta = frontmatter(text);
+    if (!meta) {
+      report(path, 'has no readable frontmatter');
+      continue;
+    }
+    if (!meta.description) report(path, 'has no description');
+    const body = text.slice(text.indexOf('\n---\n', 3) + 5).trim();
+    if (body.includes('\n')) report(path, 'has a body of more than one line');
+    if (!/\badgom-[a-z]/.test(body)) report(path, 'names no skill');
+    if (path.startsWith('commands/')) {
+      // Without it the model sees each workflow twice.
+      if (meta['disable-model-invocation'] !== 'true') report(path, 'lacks disable-model-invocation: true');
+      continue;
+    }
+    if (`${AGENTS_DIR}/${meta.name}.md` !== path) report(path, 'name is not the file name');
+    if (!meta.tools) report(path, 'has no tools, and so inherits every tool');
+    for (const tool of (meta.tools ?? '').split(',').map((t) => t.trim()).filter(Boolean)) {
+      if (!AGENT_TOOLS.has(tool)) report(path, `has the tool ${tool}, which is not a read tool`);
     }
   }
 }
@@ -428,7 +467,7 @@ function checkTexts(root, files, report) {
     // A key of an answer, such as details.reason.
     || (w.includes('.') && w.split('.').every((part) => WORDS.has(part)));
 
-  for (const path of files.filter((f) => /^(skills|commands|agents|shared)\/.*\.md$/.test(f))) {
+  for (const path of files.filter((f) => /^(skills|commands|agents|claude|shared)\/.*\.md$/.test(f))) {
     const text = readFileSync(join(root, path), 'utf8');
     for (const [, name] of text.matchAll(/(?<![\w/-])(adgom-[a-z0-9-]*[a-z0-9])(?![\w-])/g)) {
       if (name !== 'adgom-plugin' && !skills.has(name)) report(path, `names the missing skill ${name}`);
@@ -471,6 +510,7 @@ export function check(root, required = []) {
   const files = walk(root);
   checkFiles(root, files, report);
   checkSkills(root, required, report);
+  checkPointers(root, report);
   checkTexts(root, files, report);
   return problems;
 }
