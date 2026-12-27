@@ -2,7 +2,7 @@
 
 [AdGom](https://adgom.co/) gathers your advertising, social and web analytics data. This plugin gives your AI assistant the AdGom MCP server and teaches it to use it well: campaign reports, connected accounts, custom fields and scheduled exports, in English or Vietnamese.
 
-It works with Claude, Codex and ChatGPT, GitHub Copilot CLI, Cursor and Gemini CLI. It holds instructions and connection settings only: no key, no hook and no program that runs on your machine.
+It works with Claude, Codex and ChatGPT, GitHub Copilot CLI, Cursor and Gemini CLI. What you install is instructions and connection settings: no key and no hook, and nothing in it runs on your machine by itself. The scripts in this repository are for developers.
 
 ## What it does
 
@@ -20,20 +20,42 @@ You need an AdGom account.
 |---|---|---|
 | Claude Code | `/plugin marketplace add adgom-co/adgom-plugin`, then `/plugin install adgom@adgom` | Installed from a local copy; sign-in through the plugin not tested |
 | GitHub Copilot CLI | `copilot plugin marketplace add adgom-co/adgom-plugin`, then `copilot plugin install adgom@adgom` | Installed from a local copy; sign-in through the plugin not tested |
-| Codex | `codex plugin marketplace add adgom-co/adgom-plugin`, then install AdGom from the plugin list | Not tested |
-| ChatGPT | Through the same files as Codex | Not tested |
-| Cursor | Cursor installs plugins from its marketplace, where this one is not listed. Add the server `https://mcp.adgom.co/` to your Cursor MCP settings | Not tested |
+| Codex | `codex plugin marketplace add adgom-co/adgom-plugin`, then open `/plugins` and install AdGom | Not tested |
+| ChatGPT | Add the server by hand: see [ChatGPT](#chatgpt) below | Not tested |
+| Cursor | Cursor installs plugins from its marketplace, where this one is not listed. Add the server by hand: see [Cursor](#cursor) below | Not tested |
 | Gemini CLI | `gemini extensions install https://github.com/adgom-co/adgom-plugin` | Not tested |
 
-At the first use the client opens your browser. Sign in to AdGom and pick one workspace. [Connect an assistant](https://adgom.co/en/docs/ai/connect/) has more.
+At the first use the client opens your browser. Sign in to AdGom and pick one workspace.
+
+### ChatGPT
+
+1. In ChatGPT on the web, open Plugins (chatgpt.com/plugins).
+2. Select +, then Add custom MCP server, and paste `https://mcp.adgom.co/`.
+3. Sign in to AdGom and allow access.
+
+No add button: turn on Developer mode in Settings › Security and login. Work accounts may need an admin to enable it.
+
+### Cursor
+
+Add this to `~/.cursor/mcp.json`, restart Cursor and sign in when asked:
+
+```json
+{ "mcpServers": { "adgom": { "url": "https://mcp.adgom.co/" } } }
+```
+
+Signing in may fail, because the server does not accept every kind of redirect address a client can use. Then use an [API key](https://adgom.co/en/docs/ai/keys-and-apps/) instead, which only reads:
+
+```json
+{ "mcpServers": { "adgom": { "url": "https://mcp.adgom.co/", "headers": { "Authorization": "Bearer agk_…" } } } }
+```
 
 ## Permissions
 
 - **Read** is always given: sources, accounts, data, export tasks and your plan.
-- **Make changes** is yours to tick at sign-in, and works only as far as your role allows: custom fields, export tasks, and which accounts sync. Creating an export task and selecting or deselecting accounts show a preview first and need a second, confirmed call.
+- **Make changes** is ticked at sign-in when your role allows changes: untick it to keep the assistant read-only. It covers custom fields, export tasks and which accounts sync, only as far as your role allows. Creating an export task and selecting or deselecting accounts show a preview first and need a second, confirmed call.
 - No tool deletes anything, and nothing is changed on an ad platform.
 
-You can change or remove a connection later under Connected apps in the AdGom app. The package holds instructions and connection settings only.
+You can change or remove a connection later under **AI & API > Connected apps** in the AdGom app.
 
 ## Example questions
 
@@ -43,21 +65,9 @@ You can change or remove a connection later under Connected apps in the AdGom ap
 
 ## Sources
 
-AdGom reads these; which of them your workspace is offered, the assistant sees with `get_sources`. "Not yet checked" means that the numbers have not been compared with the platform's own reports, so compare a few before you rely on them.
+`facebook_ads`, `google_ads`, `tiktok_ads`, `ga4`, `search_console`, `facebook_page`, `instagram`, `instagram_public`, `tiktok_organic`, `youtube` and `google_business` (Google Business Profile, in beta). Which of them your workspace is offered, the assistant sees with `get_sources`.
 
-| Source | Id | Checked against the platform |
-|---|---|---|
-| Facebook and Instagram ads | `facebook_ads` | Partly |
-| Google Ads | `google_ads` | Not yet |
-| TikTok Ads | `tiktok_ads` | Not recorded |
-| Google Analytics 4 | `ga4` | Not yet |
-| Google Search Console | `search_console` | Not yet |
-| Facebook Page | `facebook_page` | Not yet |
-| Instagram | `instagram` | Not yet |
-| Instagram Public | `instagram_public` | Not yet |
-| TikTok Organic | `tiktok_organic` | Not recorded |
-| YouTube | `youtube` | Not yet |
-| Google Business Profile | `google_business` | Not yet (beta) |
+None of them has a recorded check of its numbers against the platform's own reports yet, so compare a few before you rely on them.
 
 ## Tiếng Việt
 
@@ -67,7 +77,7 @@ Plugin này nối trợ lý AI (Claude, Codex, ChatGPT, Copilot CLI, Cursor, Gem
 - "Quảng cáo nào đang lãng phí tiền?"
 - "Mỗi sáng xuất chi phí quảng cáo ra Google Sheets"
 
-Cài đặt theo bảng ở trên. Khi đăng nhập lần đầu, bạn chọn một workspace và quyết định trợ lý có được thay đổi trong AdGom hay không. Không công cụ nào xóa dữ liệu hay thay đổi gì trên nền tảng quảng cáo.
+Cài đặt theo bảng ở trên. Khi đăng nhập lần đầu, bạn chọn một workspace. Nếu vai trò của bạn được phép thay đổi, ô cho phép trợ lý thay đổi trong AdGom **đã được tích sẵn**: hãy bỏ tích nếu chỉ muốn trợ lý đọc dữ liệu. Xem và gỡ quyền tại **AI & API > Ứng dụng có quyền truy cập**. Không công cụ nào xóa dữ liệu hay thay đổi gì trên nền tảng quảng cáo.
 
 ## Privacy and help
 

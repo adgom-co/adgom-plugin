@@ -92,21 +92,26 @@ Meta sales, with A = 250000 (the server filters):
    - Google: `sources` `["google_ads"]` and `filter` `[[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]]], "or", ["cost_per_conversion", "gt", 500000]]`.
    - TikTok: `["campaign_type", "eq", "auction"]`, `"and"`, `["objective", "eq", …]` of the row, `"and"`, then the Google filter as a group.
    - Meta leads and app installs: the server has no such cost field to filter on. Read the campaigns of that objective (`fields` with `conversions`, `leads` or `app_installs`, `messaging_conversations`; `order_by` spend, `limit` 1000) and apply the rule yourself, leaving the messaging ones out; a flagged one with conversations is shown apart, as above.
-   - `truncated` true: you hold the most expensive; say so. `totals` gives the flagged spend in full.
+   - `truncated` true: you hold the most expensive; say so. `totals` covers all flagged rows, also those with conversations: take their spend off. The flagged total is without them.
    - Then the names of the flagged ids, as under "Renames" in adgom-insights.
 5. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
 6. For the flagged campaigns read the period before (`filter` `campaign_id` `in` the ids, same `fields`, no name fields), to say whether this is new or lasting. For more detail repeat step 4 with `ad_id` instead of `campaign_id` (names looked up afterwards; TikTok ads then take no `campaign_type` condition: they hold no GMV Max). Keep A from the campaigns.
 
 ## Answer
 
-Per currency and account: A, the flagged total, then
+**Open with the flagged campaigns without conversations, or say that none is flagged. Then ask what the campaigns with conversations are for.** Give those no verdict, not even a conditional one: they are not waste, not the problem or the main thing, and get no advice to cut or fix them until the user answers.
+
+Per currency and account: A, the flagged total (without campaigns with conversations), then
 
 | Campaign | Spend | Results | Cost per result | × average | Before | Why flagged |
 |---|---|---|---|---|---|---|
 
-**A campaign with conversations is never a row of this table, nor part of the flagged total**, whatever its cost, and is not called the biggest problem: it goes in a list of its own below.
+Then the question, and the campaigns with conversations in a list of their own, never as rows of the table above:
 
-Then the messaging campaigns with cost per conversation, and campaigns not judged (objective, too little data). Next steps to do by hand: check the conversion tracking first, then the audience, the ad and the landing page; lower the budget or pause.
+| Campaign | Spend | Conversations | Cost per conversation | Purchases or leads | Cost per result | × average |
+|---|---|---|---|---|---|---|
+
+Then what else would be flagged if they are for messages (the other campaigns only), and the campaigns not judged (objective, too little data). Next steps to do by hand, for the flagged table only: check the conversion tracking first, then the audience, the ad and the landing page; lower the budget or pause.
 
 ## Limits
 
@@ -133,7 +138,7 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`, give its dates and send an owner or admin to **Settings > Plan & billing** in the AdGom app (Cài đặt > Gói & thanh toán); there is no link.
     - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.

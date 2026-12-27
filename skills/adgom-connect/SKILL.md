@@ -27,7 +27,7 @@ Connecting or reconnecting a platform, starting or stopping the sync of accounts
 ### Old or missing data
 
 1. Call `get_plan`: `status`, `ends_at`, `data_until`, `limits` (`max_accounts`, `sync_interval_minutes`, `backfill_days`) and `usage`. It also answers when the plan has ended.
-2. Call `get_accounts`: compare `selected`, `data_through` and `last_synced_at`. On `subscription_required`, the plan has ended and its data is no longer readable: give the dates from `get_plan` and stop.
+2. Call `get_accounts`: compare `selected`, `data_through` and `last_synced_at`. On `subscription_required`, the plan has ended and its data is no longer readable: give the dates from `get_plan`, send an owner or admin to **Settings > Plan & billing** in the AdGom app (Vietnamese: Cài đặt > Gói & thanh toán; there is no link to give) and stop.
 3. Not selected: offer to select it.
 4. For the warnings, call `get_data` for that source and read `warnings`:
 
@@ -68,7 +68,7 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`, give its dates and send an owner or admin to **Settings > Plan & billing** in the AdGom app (Cài đặt > Gói & thanh toán); there is no link.
     - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.

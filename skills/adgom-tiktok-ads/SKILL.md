@@ -97,7 +97,7 @@ These rules hold for every AdGom answer and change.
 9. Before a change, say exactly what will change and wait for a yes. A preview is not a change;
    report a change as done only from the answer of the call that makes it.
 10. On an error, act on `code`: correct the ids, ask for less, or give the app link. Never fill a gap with an estimate.
-    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`.
+    - `rate_limited`: wait `details.retry_after_seconds`. `subscription_required`: call `get_plan`, give its dates and send an owner or admin to **Settings > Plan & billing** in the AdGom app (Cài đặt > Gói & thanh toán); there is no link.
     - `outcome_unknown`: the change may have been made (a confirmation token that was already used answers this too).
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
