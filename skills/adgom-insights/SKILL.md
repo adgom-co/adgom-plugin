@@ -18,7 +18,7 @@ Any question that AdGom's data can answer: results of campaigns, ads or posts, s
 3. If the user names a saved report, call `get_saved_queries` and pass its `params` to `get_data`.
 4. Call `get_data`:
 
-```json
+```json get_data
 {
   "fields": ["account_currency", "source", "campaign_name", "spend", "conversions", "cost_per_conversion"],
   "sources": ["facebook_ads", "google_ads"],

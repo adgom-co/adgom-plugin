@@ -19,7 +19,7 @@ The user is new to AdGom, asks what it can do or what is connected, or a first c
 4. Call `get_accounts` for names, currencies and `data_through`. Accounts with `selected` false do not sync; to select them follow the skill adgom-connect.
 5. Run a first report. Call `get_fields` for one connected source, then `get_data`. For an ad source:
 
-```json
+```json get_data
 {
   "fields": ["account_currency", "source", "campaign_name", "spend", "impressions", "clicks"],
   "sources": ["facebook_ads"],

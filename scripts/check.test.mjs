@@ -34,14 +34,56 @@ test('fails for a wrong field id, wherever it is named', (t) => {
   for (const body of [
     'Ask for `spendd`.',
     '`{"fields": ["campaign_name", "spendd"]}`',
-    '```json\n{"order_by": {"field": "spendd"}}\n```',
-    '```json\n{"filter": [["spendd", "gt", 0]]}\n```',
+    '```json get_data\n{"fields": ["spend"], "order_by": {"field": "spendd"}}\n```',
+    '```json get_data\n{"filter": [["spendd", "gt", 0]]}\n```',
     'Read `facebook_ads.spendd`.',
     '```sh\ncurl "https://api.adgom.co/v1/query?fields=date,spendd"\n```',
   ]) {
     fails(pkg(t, body), /unknown (field|name).*spendd/);
   }
 });
+
+const block = (tool, body) => `\`\`\`json ${tool}\n${body}\n\`\`\``;
+const call = (tool, args) => block(tool, JSON.stringify(args));
+
+test('passes good calls and definitions', (t) => {
+  const body = [
+    call('get_data', {
+      fields: ['date', 'source', 'account_currency', 'spend', 'google_ads.quality_score'],
+      sources: ['google_ads', 'facebook_ads'],
+      date_preset: 'last_30dT',
+      filter: [['campaign_id', 'in', ['1']], 'and', ['spend', 'gt', 0]],
+      order_by: { field: 'spend', direction: 'asc' },
+    }),
+    call('create_destination_task', {
+      name: 'n', destination: 'd', connection_id: 'c', tab: 't', daily_time: '07:00',
+      query: { fields: ['date', 'spend'], sources: ['tiktok_ads'], date_preset: 'last_7d' },
+      spreadsheet: { new_title: 's' },
+    }),
+    block('definition', '{"mode": "formula", "formula": "SAFE_DIVIDE(facebook_ads.spend, IF(source = \'x.y\', 1, leads))"}\n{"mode": "sum", "fields": [{"id": "leads", "source": "facebook_ads"}]}'),
+  ].join('\n\n');
+  assert.deepEqual(check(pkg(t, body)), []);
+});
+
+for (const [what, body, pattern] of [
+  ['a field that the source in front of it lacks', 'Read `google_ads.leads`.', /google_ads\.leads/],
+  ['the same in a definition', block('definition', '{"mode": "formula", "formula": "google_ads.leads + 1"}'), /google_ads\.leads/],
+  ['the same in an input of a definition', block('definition', '{"mode": "sum", "fields": [{"id": "leads", "source": "google_ads"}]}'), /google_ads\.leads/],
+  ['an unknown source', call('get_data', { fields: ['spend'], sources: ['facebookads'] }), /unknown source facebookads/],
+  ['an unknown argument', call('get_data', { fields: ['spend'], sort_by: 'spend' }), /get_data.*argument sort_by/],
+  ['an unknown nested argument', call('create_destination_task', { conn: 'c' }), /create_destination_task.*argument conn/],
+  ['an unknown argument of the query', call('create_destination_task', { query: { fields: ['spend'], limit: 1 } }), /argument query\.limit/],
+  ['an unknown argument of order_by', call('get_data', { fields: ['spend'], order_by: { by: 'spend' } }), /argument order_by\.by/],
+  ['an unknown date preset', call('get_data', { fields: ['spend'], date_preset: 'past_month' }), /date preset past_month/],
+  ['invalid JSON', block('get_data', '{"fields": ["spend"],}'), /invalid JSON/],
+  ['a block that names no tool', '```json\n{"fields": ["spend"]}\n```', /names no tool/],
+  ['a field that none of the named sources has', call('get_data', { fields: ['sessions'], sources: ['facebook_ads', 'google_ads'] }), /sessions.*facebook_ads, google_ads/],
+  ['the same in a filter', call('get_data', { fields: ['spend'], sources: ['facebook_ads'], filter: ['sessions', 'gt', 0] }), /sessions.*facebook_ads/],
+  ['the same in code', '```ts\nurl.searchParams.set("fields", "date,sessions");\nurl.searchParams.set("sources", "facebook_ads");\n```', /sessions.*facebook_ads/],
+  ['an order_by outside fields', call('get_data', { fields: ['spend'], order_by: { field: 'clicks' } }), /order_by.*clicks/],
+]) {
+  test(`fails for ${what}`, (t) => fails(pkg(t, body), pattern));
+}
 
 test('fails for an unknown tool', (t) => {
   fails(pkg(t, 'Call `get_reports`.'), /unknown tool.*get_reports/);

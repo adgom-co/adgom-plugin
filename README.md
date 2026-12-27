@@ -33,6 +33,8 @@ claude plugin validate .claude-plugin/plugin.json
 
 `catalog.json` lists the field ids of every source, as the AdGom command `adgom catalog export` prints them. Replace it when the sources change; the check reads every field id that a skill names against it.
 
+A `json` block in a skill names the tool whose arguments it shows, as in ```` ```json get_data ````, or `definition` for the definition of a custom field; `scripts/check.mjs` holds the arguments of every tool.
+
 Releases are tags `vX.Y.Z`. Change the version in `plugin.config.json`, build, and add it to `CHANGELOG.md`.
 
 ### Client formats

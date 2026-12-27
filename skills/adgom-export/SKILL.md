@@ -23,7 +23,7 @@ The user wants data in a spreadsheet, on a schedule, or asks about, runs, pauses
 2. Call `get_destinations`. Take a destination `id`, a connection `id`, and a spreadsheet `id` from its `files` or a new title. Connections have no names: tell them apart by their files, and ask. With `error_code` `not_read`, call again later.
 3. Call `create_destination_task` without `confirmation_token`. Nothing changes yet:
 
-```json
+```json create_destination_task
 {
   "name": "Daily ads",
   "destination": "id from get_destinations",

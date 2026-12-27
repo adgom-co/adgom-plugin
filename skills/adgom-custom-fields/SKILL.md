@@ -17,7 +17,7 @@ The user wants a metric AdGom does not have, the same metric added up over platf
 2. Choose `type`, the type of the result: `TEXT`, `NUMERIC`, `CURRENCY` or `PERCENT`. A sum of money is `CURRENCY`.
 3. Write `definition`, one of four modes:
 
-```json
+```json definition
 {"mode": "formula", "formula": "SAFE_DIVIDE(spend, leads)"}
 {"mode": "sum", "fields": [{"id": "leads", "source": "facebook_ads"}, {"id": "key_events", "source": "ga4"}]}
 {"mode": "first", "fields": [{"id": "campaign_name"}, {"id": "session_campaign_name"}]}
