@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { build } from './build.mjs';
-import { check } from './check.mjs';
+import { check, SKILLS } from './check.mjs';
 import { fixture, read, readJSON, root, skill, write } from './testutil.mjs';
 
 // A built package with one good skill.
@@ -243,3 +243,44 @@ for (const [source, vi] of Object.entries(sources)) {
     for (const phrase of vi) assert.ok(description.includes(phrase), `description lacks "${phrase}"`);
   });
 }
+
+// Each workflow skill, what it must say of its rule, and a phrase of its
+// description with and without accents.
+const workflows = {
+  'campaign-report': [/previous|before/, 'so sánh chiến dịch', 'so sanh chien dich'],
+  'performance-review': [/previous|before/, 'đánh giá tổng thể', 'danh gia tong the'],
+  'client-report': [/last 7 complete days/, 'gửi khách hàng', 'gui khach hang'],
+  'wasted-spend': [/2 × A/, 'lãng phí', 'lang phi'],
+  'search-terms': [/"EXCLUDED"[\s\S]*one term a line/, 'từ khóa phủ định', 'tu khoa phu dinh'],
+  'keyword-quality': [/1–4 low, 5–6 middle, 7–10 good/, 'điểm chất lượng', 'diem chat luong'],
+  'creative-fatigue': [/at least 20%[\s\S]*at least 20%/, 'bị nhàm', 'bi nham'],
+  'winning-ads': [/at least 10 results[\s\S]*0\.8 × A/, 'hiệu quả nhất', 'hieu qua nhat'],
+  'budget-split': [/never add or convert currencies/i, 'chia ngân sách', 'chia ngan sach'],
+  pacing: [/each `budget_id` once[\s\S]*n under 3: no forecast/, 'tiến độ chi tiêu', 'tien do chi tieu'],
+  'ads-vs-ga4': [/session_campaign_name/, 'đối chiếu', 'doi chieu'],
+  'paid-vs-organic': [/test, not to stop/, 'trùng nhau', 'trung SEO'],
+  seo: [/4 to under 7, 7 to under 11, 11 to 15/, 'cơ hội SEO', 'co hoi SEO'],
+  'social-report': [/totals since publishing/, 'mạng xã hội', 'mang xa hoi'],
+  'account-review': [/Flags/, 'rà soát', 'ra soat'],
+  'scheduled-reports': [/Read only: change nothing/, 'tự động hàng tuần', 'tu dong hang tuan'],
+};
+
+for (const [name, [rule, ...vi]] of Object.entries(workflows)) {
+  test(`adgom-${name} states its rule and holds its phrases`, () => {
+    const text = read(root, `skills/adgom-${name}/SKILL.md`);
+    assert.match(text, rule);
+    const description = /^description: (.*)$/m.exec(text)[1];
+    for (const phrase of vi) assert.ok(description.includes(phrase), `description lacks "${phrase}"`);
+  });
+}
+
+test('the package has exactly the 33 skills', () => {
+  const want = [...Object.keys(core), ...[...Object.keys(sources), ...Object.keys(workflows)].map((n) => `adgom-${n}`)];
+  assert.equal(want.length, 33);
+  assert.deepEqual([...SKILLS].sort(), want.sort());
+  assert.deepEqual(check(root, SKILLS), []);
+});
+
+test('fails for a skill that is required and missing', (t) => {
+  assert.ok(check(pkg(t), ['adgom-connect', 'adgom-pacing']).some((p) => /adgom-pacing.*missing/.test(p)));
+});

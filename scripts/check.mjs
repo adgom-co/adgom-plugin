@@ -13,6 +13,15 @@ const MAX_SKILLS = 33;
 const MAX_SKILL_LINES = 200;
 const SECTIONS = ['## When to use', '## Steps', '## Answer', '## Limits'];
 
+// The skills that the package is made of: core, sources and workflows.
+export const SKILLS = `
+  get-started insights connect custom-fields export data-in-code
+  facebook-ads google-ads tiktok-ads ga4 search-console facebook-page instagram instagram-public
+  tiktok-organic youtube google-business
+  campaign-report performance-review client-report wasted-spend search-terms keyword-quality
+  creative-fatigue winning-ads budget-split pacing ads-vs-ga4 paid-vs-organic seo social-report
+  account-review scheduled-reports`.trim().split(/\s+/).map((name) => `adgom-${name}`);
+
 // The tools of the AdGom MCP server and their arguments, as docs/mcp.md of the
 // server lists them. An object value names the keys inside that argument.
 const QUERY = {
@@ -146,8 +155,9 @@ function frontmatter(text) {
   return out;
 }
 
-function checkSkills(root, report) {
+function checkSkills(root, required, report) {
   const names = skillNames(root);
+  for (const name of required.filter((n) => !names.includes(n))) report(`skills/${name}`, 'is missing');
   if (names.length > MAX_SKILLS) report('skills', `has ${names.length} skills, at most ${MAX_SKILLS}`);
   for (const name of names) {
     const path = `skills/${name}/SKILL.md`;
@@ -412,8 +422,8 @@ function checkTexts(root, files, report) {
   }
 }
 
-// Returns the problems, one line each.
-export function check(root) {
+// Returns the problems, one line each. The skills of required must be there.
+export function check(root, required = []) {
   const problems = [];
   const report = (path, what) => problems.push(`${path}: ${what}`);
   for (const [path, content] of planned(root)) {
@@ -421,13 +431,13 @@ export function check(root) {
   }
   const files = walk(root);
   checkFiles(root, files, report);
-  checkSkills(root, report);
+  checkSkills(root, required, report);
   checkTexts(root, files, report);
   return problems;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const problems = check(join(dirname(fileURLToPath(import.meta.url)), '..'));
+  const problems = check(join(dirname(fileURLToPath(import.meta.url)), '..'), SKILLS);
   for (const problem of problems) console.error(problem);
   if (problems.length) process.exit(1);
   console.log('ok');
