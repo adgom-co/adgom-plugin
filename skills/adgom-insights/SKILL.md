@@ -66,7 +66,7 @@ Any question that AdGom's data can answer: results of campaigns, ads or posts, s
 - A source that is not connected: call `get_connect_url` and give the link. Do not estimate its numbers.
 - Instagram Public accounts were added by name (other companies): they are read only when `sources` or `accounts` names them.
 - A page holds at most 1,000 rows and 20,000 cells. Ask for fewer fields or a shorter range rather than reading many pages.
-- `incompatible_fields`: read `details`. Add the fields in `details.requires`, or split the query by dataset. Reach and frequency come only with the full key of their dataset (see `key` in `get_fields`) and have no total.
+- `incompatible_fields`: read `details`. Add the fields in `details.requires` or `details.add_field`, or split the query by dataset. Reach and frequency come only with the full key of their dataset (see `key` in `get_fields`) and have no total.
 
 ## Rules
 

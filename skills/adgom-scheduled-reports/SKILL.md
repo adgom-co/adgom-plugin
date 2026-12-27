@@ -45,8 +45,9 @@ cost with 0 results, or cost over 2 times it.
 Meta: read messaging_conversations. A campaign with conversations but no results of its goal is not
 flagged: list it apart with cost per conversation, and keep its spend out of the usual cost.
 A flagged campaign that has conversations is not called wasted: show it apart with its cost per
-conversation, purchases or leads, cost per result and times the usual cost, and ask what it is for. If it is for messages, take its spend and results out of the
-usual cost and apply the rule again. Until that is answered, show both outcomes.
+conversation, purchases or leads, cost per result and times the usual cost, and ask what it is for.
+If it is for messages, take its spend and results out of the usual cost and apply the rule again.
+Until that is answered, give it no verdict and show both outcomes.
 TikTok: results and costs only from a call filtered ["campaign_type","eq","auction"];
 show GMV Max spend apart and never flag it as spend without results.
 Campaigns under 1,000 impressions are too little data. If nothing matches, say so in one line.

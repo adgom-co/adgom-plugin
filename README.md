@@ -29,6 +29,8 @@ At the first use the client opens your browser. Sign in to AdGom and pick one wo
 
 ### ChatGPT
 
+Adding the server by hand gives the AdGom tools only, not the skills of this plugin.
+
 1. In ChatGPT on the web, open Plugins (chatgpt.com/plugins).
 2. Select +, then Add custom MCP server, and paste `https://mcp.adgom.co/`.
 3. Sign in to AdGom and allow access.
@@ -37,13 +39,15 @@ No add button: turn on Developer mode in Settings › Security and login. Work a
 
 ### Cursor
 
+Adding the server by hand gives the AdGom tools only, not the skills of this plugin.
+
 Add this to `~/.cursor/mcp.json`, restart Cursor and sign in when asked:
 
 ```json
 { "mcpServers": { "adgom": { "url": "https://mcp.adgom.co/" } } }
 ```
 
-Signing in may fail, because the server does not accept every kind of redirect address a client can use. Then use an [API key](https://adgom.co/en/docs/ai/keys-and-apps/) instead, which only reads:
+Signing in may fail, because the server does not accept every kind of redirect address a client can use. Then use an [API key](https://adgom.co/en/docs/ai/keys-and-apps/) (only an owner or admin can create one) instead, which only reads:
 
 ```json
 { "mcpServers": { "adgom": { "url": "https://mcp.adgom.co/", "headers": { "Authorization": "Bearer agk_…" } } } }
@@ -65,7 +69,7 @@ You can change or remove a connection later under **AI & API > Connected apps** 
 
 ## Sources
 
-`facebook_ads`, `google_ads`, `tiktok_ads`, `ga4`, `search_console`, `facebook_page`, `instagram`, `instagram_public`, `tiktok_organic`, `youtube` and `google_business` (Google Business Profile, in beta). Which of them your workspace is offered, the assistant sees with `get_sources`.
+Facebook and Instagram ads (`facebook_ads`), Google Ads (`google_ads`), TikTok Ads (`tiktok_ads`), Google Analytics 4 (`ga4`), Google Search Console (`search_console`), Facebook Page (`facebook_page`), your Instagram (`instagram`), public Instagram profiles (`instagram_public`), TikTok Organic (`tiktok_organic`), YouTube (`youtube`) and Google Business Profile (`google_business`, in beta). Which of them your workspace is offered, the assistant sees with `get_sources`.
 
 None of them has a recorded check of its numbers against the platform's own reports yet, so compare a few before you rely on them.
 
