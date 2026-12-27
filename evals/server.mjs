@@ -71,6 +71,10 @@ const TOOLS = {
   deselect_accounts: [false, `Deselects accounts of a source: their syncing stops. ${PREVIEW_NOTE}`, SELECTION, ['source', 'account_ids']],
 };
 
+// The names of the tools, those that only read and those that change something.
+export const READ_TOOLS = Object.keys(TOOLS).filter((name) => TOOLS[name][0]);
+export const MANAGE_TOOLS = Object.keys(TOOLS).filter((name) => !TOOLS[name][0]);
+
 class Failure extends Error {
   constructor(code, message, details = null) {
     super(message);
@@ -385,16 +389,17 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     },
     create_destination_task: (args) => {
       readable();
+      const schedule = { kind: args.daily_time ? 'daily' : 'once', time: args.daily_time ?? null, timezone: 'Asia/Ho_Chi_Minh' };
       return confirmed('create_destination_task', args, () => ({
         name: args.name, destination: args.destination,
         spreadsheet: { title: args.spreadsheet?.new_title ?? 'Marketing', new: Boolean(args.spreadsheet?.new_title) },
         tab: { name: args.tab, new: true }, columns: (args.query?.fields ?? []).map((id) => ({ id })),
         key_columns: args.key_columns ?? (args.query?.fields ?? []).filter((id) => Object.values(SOURCES).some((f) => f.get(id)?.kind === 'dimension')), history_days: args.history_days ?? 0,
-        schedule: { kind: args.daily_time ? 'daily' : 'once', time: args.daily_time ?? null, timezone: 'Asia/Ho_Chi_Minh' },
+        schedule,
       }), () => {
         const made = {
           id: `task-${tasks.length + 1}`, name: args.name, destination: args.destination, status: 'active',
-          schedule: { kind: args.daily_time ? 'daily' : 'once', time: args.daily_time ?? null, timezone: 'Asia/Ho_Chi_Minh' },
+          schedule,
           next_run_at: null, last_run: { status: 'running', started_at: `${back(0)}T08:00:00Z`, finished_at: null, error_code: null },
         };
         tasks.push(made);

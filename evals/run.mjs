@@ -12,9 +12,11 @@ import { basename, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { MANAGE_TOOLS } from './server.mjs';
+
 const evals = fileURLToPath(new URL('.', import.meta.url));
 const root = join(evals, '..');
-const MANAGE = 'create_custom_field|create_destination_task|run_destination_task|pause_destination_task|resume_destination_task|select_accounts|deselect_accounts';
+const MANAGE = MANAGE_TOOLS.join('|');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // {{today-6}} is the date six days ago; {{said-6}} matches the ways to write it.

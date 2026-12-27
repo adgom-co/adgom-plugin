@@ -5,6 +5,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { READ_TOOLS } from '../evals/server.mjs';
 import { AGENTS_DIR, agentFiles, isCurrent, planned, RULES_END, RULES_START, skillNames } from './build.mjs';
 
 const MAX_FILES = 512;
@@ -189,8 +190,6 @@ function checkSkills(root, required, report) {
 
 // What an agent may use: the server's read-only tools, under the plugin's server
 // and under one that the user added, and loading a skill.
-const READ_TOOLS = `get_sources get_accounts get_fields get_data show_report get_saved_queries
-  get_destination_tasks get_destinations preview_custom_field get_change_history get_plan get_connect_url`.split(/\s+/);
 const AGENT_TOOLS = new Set(['Skill', 'Read',
   ...['mcp__adgom__', 'mcp__plugin_adgom_adgom__'].flatMap((prefix) => READ_TOOLS.map((tool) => prefix + tool))]);
 
