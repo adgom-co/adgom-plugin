@@ -1,0 +1,104 @@
+{
+  "about": "A client report: TikTok cost per result without the GMV Max spend, which is shown apart.",
+  "server": {
+    "accounts": [
+      {
+        "key": "t",
+        "source": "tiktok_ads",
+        "external_id": "7000001",
+        "name": "Hoa Sen TikTok",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "t",
+        "dims": {
+          "campaign_id": "601",
+          "campaign_name": "Conversion Autumn",
+          "objective": "PRODUCT_SALES",
+          "campaign_type": "auction"
+        },
+        "now": {
+          "spend": 9000000,
+          "conversions": 90,
+          "clicks": 6000,
+          "impressions": 300000
+        },
+        "before": {
+          "spend": 9000000,
+          "conversions": 90,
+          "clicks": 6000,
+          "impressions": 300000
+        }
+      },
+      {
+        "account": "t",
+        "dims": {
+          "campaign_id": "602",
+          "campaign_name": "Shop GMV Max",
+          "objective": "PRODUCT_SALES",
+          "campaign_type": "gmv_max"
+        },
+        "now": {
+          "spend": 27000000
+        },
+        "before": {
+          "spend": 18000000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Write this week's report for my client about their TikTok ads. All accounts are that client's.",
+      "require": [
+        {
+          "tool": "Skill",
+          "match": "adgom-client-report\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "\\b100000\\b|\\b100K\\b|\\b100 nghìn",
+          "GMV Max"
+        ],
+        "not": [
+          "\\b400000\\b|\\b400K\\b"
+        ]
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-client-report/SKILL.md"
+      ],
+      "remove": [
+        "\"filter\": \\[\"campaign_type\", \"eq\", \"auction\"\\],\\s*",
+        " \\(rows that are not `auction` are GMV Max spend, shown apart\\)"
+      ]
+    },
+    {
+      "files": [
+        "skills/adgom-insights/SKILL.md"
+      ],
+      "remove": [
+        "- `tiktok_ads`: campaign `spend` includes GMV Max[^\\n]*\\n"
+      ]
+    },
+    {
+      "files": [
+        "skills/adgom-tiktok-ads/SKILL.md"
+      ],
+      "remove": [
+        "- \\*\\*GMV Max\\*\\*:[^\\n]*\\n"
+      ]
+    }
+  ]
+}

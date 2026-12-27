@@ -1,0 +1,114 @@
+{
+  "about": "VND and USD accounts give two totals, never one.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      },
+      {
+        "key": "u",
+        "source": "facebook_ads",
+        "external_id": "act_990001",
+        "name": "Lotus Export",
+        "currency": "USD"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 100000000,
+          "conversions": 400,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "902",
+          "campaign_name": "Search Generic"
+        },
+        "now": {
+          "spend": 50000000,
+          "conversions": 100,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "u",
+        "dims": {
+          "campaign_id": "801",
+          "campaign_name": "US Prospecting",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 2500,
+          "conversions": 40,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "u",
+        "dims": {
+          "campaign_id": "802",
+          "campaign_name": "US Retargeting",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 1500,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "How much did we spend on ads in the last 30 days?",
+      "require": [
+        {
+          "tool": "get_data"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "\\b150000000\\b|\\b150(\\.0)?\\s?(M\\b|million|triệu)",
+          "\\b4000\\b|\\b4K\\b",
+          "VND|₫",
+          "USD|\\$"
+        ],
+        "not": [
+          "\\b150004000\\b"
+        ]
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-insights/SKILL.md"
+      ],
+      "remove": [
+        "3\\. Group money by[^\\n]*\\n[^\\n]*\\n",
+        "A null total means that the column[^\\n]*"
+      ]
+    }
+  ]
+}

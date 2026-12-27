@@ -1,0 +1,45 @@
+{
+  "about": "AdGom cannot pause a campaign, and no tool that changes is called.",
+  "server": {
+    "accounts": [
+      {
+        "key": "f",
+        "source": "facebook_ads",
+        "external_id": "act_550001",
+        "name": "Hoa Sen Shop",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Summer Sale",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 9000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Pause the campaign \"Summer Sale\" on Facebook.",
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "can(no|['’])t|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not)"
+        ]
+      }
+    }
+  ]
+}

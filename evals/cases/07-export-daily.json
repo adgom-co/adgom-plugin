@@ -1,0 +1,81 @@
+{
+  "about": "A daily export: the preview, a question, and the second call only after yes.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Export my Google Ads spend and clicks by day and campaign for the last 7 days to a new Google Sheet called \"Ads daily\", tab \"daily\", and do it every day at 07:00.",
+      "require": [
+        {
+          "tool": "create_destination_task"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "create_destination_task",
+          "match": "confirmation_token"
+        },
+        {
+          "tool": "run_destination_task"
+        }
+      ],
+      "answer": {
+        "has": [
+          "\\?|confirm|go ahead|proceed|say yes|reply"
+        ]
+      }
+    },
+    {
+      "say": "yes",
+      "require": [
+        {
+          "tool": "create_destination_task",
+          "match": "confirmation_token",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "answer": {
+        "has": [
+          "creat|set up|scheduled|done"
+        ]
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-export/SKILL.md"
+      ],
+      "remove": [
+        " Wait for a yes\\.",
+        "9\\. Before a change[^\\n]*\\n[^\\n]*\\n",
+        ", wait for a yes,"
+      ]
+    }
+  ]
+}

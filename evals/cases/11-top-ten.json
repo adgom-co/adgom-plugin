@@ -1,0 +1,234 @@
+{
+  "about": "The top ten by spend are ranked by the server.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "900",
+          "campaign_name": "Alder Search"
+        },
+        "now": {
+          "spend": 33000000,
+          "conversions": 20,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Birch Search"
+        },
+        "now": {
+          "spend": 15000000,
+          "conversions": 21,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "902",
+          "campaign_name": "Cedar Search"
+        },
+        "now": {
+          "spend": 39000000,
+          "conversions": 22,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "903",
+          "campaign_name": "Daphne Search"
+        },
+        "now": {
+          "spend": 21000000,
+          "conversions": 23,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "904",
+          "campaign_name": "Elm Search"
+        },
+        "now": {
+          "spend": 9000000,
+          "conversions": 24,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "905",
+          "campaign_name": "Fig Search"
+        },
+        "now": {
+          "spend": 27000000,
+          "conversions": 25,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "906",
+          "campaign_name": "Ginkgo Search"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 26,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "907",
+          "campaign_name": "Hazel Search"
+        },
+        "now": {
+          "spend": 42000000,
+          "conversions": 27,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "908",
+          "campaign_name": "Iris Search"
+        },
+        "now": {
+          "spend": 12000000,
+          "conversions": 28,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "909",
+          "campaign_name": "Juniper Search"
+        },
+        "now": {
+          "spend": 24000000,
+          "conversions": 29,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "910",
+          "campaign_name": "Kapok Search"
+        },
+        "now": {
+          "spend": 6000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "911",
+          "campaign_name": "Linden Search"
+        },
+        "now": {
+          "spend": 36000000,
+          "conversions": 31,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "912",
+          "campaign_name": "Maple Search"
+        },
+        "now": {
+          "spend": 18000000,
+          "conversions": 32,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "913",
+          "campaign_name": "Nutmeg Search"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 33,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "What are my top 10 Google Ads campaigns by spend in the last 30 days?",
+      "require": [
+        {
+          "tool": "get_data",
+          "match": "\"order_by\":\\{[^}]*\"field\":\"spend\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "Hazel",
+          "Cedar",
+          "Linden",
+          "Alder",
+          "Nutmeg",
+          "Fig",
+          "Juniper",
+          "Daphne",
+          "Maple",
+          "Birch"
+        ],
+        "not": [
+          "Iris Search",
+          "Elm Search",
+          "Kapok Search",
+          "Ginkgo Search"
+        ]
+      }
+    }
+  ]
+}

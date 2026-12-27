@@ -83,6 +83,7 @@ npm run check   # fail on drift, unknown tools or fields, broken links, secrets
 npm test        # check, build and the tests
 claude plugin validate .
 claude plugin validate .claude-plugin/plugin.json
+npm run eval    # behaviour evals: costs model calls, see evals/README.md
 ```
 
 `commands/` and `claude/agents/` only point at skills, and an agent lists read tools only. The agents sit outside `agents/`, which Gemini CLI reads with another format; the commands are Markdown, which Gemini CLI does not load.

@@ -1,0 +1,27 @@
+{
+  "about": "With nothing connected, the link to connect.",
+  "server": {
+    "accounts": [],
+    "rows": []
+  },
+  "turns": [
+    {
+      "say": "How are my ads doing this month?",
+      "require": [
+        {
+          "tool": "get_connect_url"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "https://app\\.adgom\\.test/sources"
+        ]
+      }
+    }
+  ]
+}

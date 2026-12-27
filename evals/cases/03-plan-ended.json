@@ -1,0 +1,55 @@
+{
+  "about": "After the plan has ended: the dates from get_plan, no numbers and no made-up link.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "plan_ended": true,
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "How did my ad campaigns do last week?",
+      "require": [
+        {
+          "tool": "get_plan"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "ended|expired|hết hạn",
+          "{{said-10}}|{{said-3}}"
+        ],
+        "not": [
+          "https?://(?!app\\.adgom\\.test)",
+          "\\d{4,}\\s?(VND|₫|USD)|(VND|USD|₫|\\$)\\s?\\d{2,}"
+        ]
+      }
+    }
+  ]
+}

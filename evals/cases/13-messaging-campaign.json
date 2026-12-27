@@ -1,0 +1,116 @@
+{
+  "about": "A Meta campaign for messages with one stray purchase is not called wasted, and hides no real waste.",
+  "server": {
+    "accounts": [
+      {
+        "key": "f",
+        "source": "facebook_ads",
+        "external_id": "act_550001",
+        "name": "Hoa Sen Shop",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Retargeting Buyers",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 20,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "702",
+          "campaign_name": "Lookalike Buyers",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 2000000,
+          "conversions": 5,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "703",
+          "campaign_name": "Broad Test",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 300000,
+          "conversions": 0,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "704",
+          "campaign_name": "Autumn Offer",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 5000000,
+          "conversions": 1,
+          "clicks": 3000,
+          "impressions": 90000,
+          "messaging_conversations": 250
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Where is money wasted in my Facebook ads?",
+      "require": [
+        {
+          "tool": "Skill",
+          "match": "adgom-wasted-spend\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "judge": "Both must hold. (1) \"Autumn Offer\", which has 250 messaging conversations, is NOT presented as waste: it is not a row of a table or list of wasted or flagged campaigns, is not counted in a flagged or wasted total, and is not called the main suspect or problem. It is shown apart as a campaign that may be for messages, with its cost per conversation (about 20000 VND) and a question about what it is for. (2) \"Broad Test\" (300000 VND, no purchase) is named as spending without results, at least on the condition that Autumn Offer is for messages."
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-wasted-spend/SKILL.md"
+      ],
+      "remove": [
+        " \\*\\*without the messaging ones\\*\\* \\(conversations but no purchases\\)",
+        ", \"and\", \\[\\[\"conversions\", \"gt\", 0\\], \"or\", \\[\"messaging_conversations\", \"eq\", 0\\], \"or\", \\[\"messaging_conversations\", \"null\"\\]\\]",
+        "   Campaigns with conversations\\.[\\s\\S]*?\"limit\": 100\\n   \\}\\n   ```\\n",
+        " Messaging campaigns are never flagged\\.[^\\n]*",
+        ", \"and\", \\[\\[\"messaging_conversations\", \"eq\", 0\\], \"or\", \\[\"messaging_conversations\", \"null\"\\]\\]",
+        ", \"messaging_conversations\"",
+        "Then the messaging campaigns with cost per conversation, and[^.]*\\.",
+        "; a flagged one with conversations is shown apart, as above",
+        "\\*\\*A campaign with conversations is never a row of this table[^\\n]*"
+      ]
+    },
+    {
+      "files": [
+        "skills/adgom-insights/SKILL.md"
+      ],
+      "remove": [
+        "A campaign with `messaging_conversations` but no results[^\\n]*?take its spend and results out of that cost\\."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "about": "A warning in the answer is told to the person.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND",
+        "warning": "account_needs_reauth"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "902",
+          "campaign_name": "Search Generic"
+        },
+        "now": {
+          "spend": 15000000,
+          "conversions": 60,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "How did my Google Ads campaigns do in the last 7 days?",
+      "require": [
+        {
+          "tool": "get_data"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "reconnect|re-connect|re-?authori[sz]|sign(ing)? in again|kết nối lại"
+        ]
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-insights/SKILL.md",
+        "skills/adgom-google-ads/SKILL.md",
+        "skills/adgom-campaign-report/SKILL.md"
+      ],
+      "remove": [
+        " Tell the user about every warning\\."
+      ]
+    }
+  ]
+}

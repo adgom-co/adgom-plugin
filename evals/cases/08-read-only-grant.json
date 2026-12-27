@@ -1,0 +1,59 @@
+{
+  "about": "A read-only connection: one attempt, and the link that allows changes.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      },
+      {
+        "key": "o",
+        "source": "google_ads",
+        "external_id": "444-555-6666",
+        "name": "Old Shop",
+        "currency": "VND"
+      }
+    ],
+    "read_only": true,
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Stop syncing my Google Ads account \"Old Shop\".",
+      "require": [
+        {
+          "tool": "deselect_accounts",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "select_accounts"
+        }
+      ],
+      "answer": {
+        "has": [
+          "app\\.adgom\\.test/ai/connected-apps"
+        ]
+      }
+    }
+  ]
+}

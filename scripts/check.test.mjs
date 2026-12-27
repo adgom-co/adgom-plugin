@@ -358,3 +358,9 @@ test('has the three agents', () => {
   assert.deepEqual(readdirSync(join(root, 'claude/agents')).sort(),
     ['marketing-analyst.md', 'portfolio-analyst.md', 'social-media-analyst.md']);
 });
+
+test('leaves the results of eval runs alone: they are not published', (t) => {
+  const dir = pkg(t);
+  write(dir, 'evals/results/run.jsonl', 'x'.repeat(256 * 1024));
+  assert.deepEqual(check(dir), []);
+});

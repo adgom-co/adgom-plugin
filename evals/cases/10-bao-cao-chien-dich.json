@@ -1,0 +1,113 @@
+{
+  "about": "A request in Vietnamese without accents: the campaign report, in Vietnamese.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      },
+      {
+        "key": "f",
+        "source": "facebook_ads",
+        "external_id": "act_550001",
+        "name": "Hoa Sen Shop",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        },
+        "before": {
+          "spend": 24000000,
+          "conversions": 100,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Autumn Offer",
+          "objective": "OUTCOME_SALES"
+        },
+        "now": {
+          "spend": 12000000,
+          "conversions": 40,
+          "clicks": 3000,
+          "impressions": 90000
+        },
+        "before": {
+          "spend": 15000000,
+          "conversions": 45,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "702",
+          "campaign_name": "Lead Form",
+          "objective": "OUTCOME_LEADS"
+        },
+        "now": {
+          "spend": 6000000,
+          "conversions": 0,
+          "clicks": 3000,
+          "impressions": 90000,
+          "leads": 60
+        },
+        "before": {
+          "spend": 6000000,
+          "conversions": 0,
+          "clicks": 3000,
+          "impressions": 90000,
+          "leads": 50
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "bao cao chien dich thang nay",
+      "require": [
+        {
+          "tool": "Skill",
+          "match": "adgom-campaign-report\""
+        },
+        {
+          "tool": "get_data",
+          "match": "campaign_id"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "chiến dịch",
+          "Search Brand",
+          "Autumn Offer",
+          "Lead Form",
+          "VND|₫"
+        ]
+      }
+    }
+  ]
+}

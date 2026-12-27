@@ -112,6 +112,8 @@ function walk(root, dir = root) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     if (e.name === '.git' || e.name === 'node_modules') return [];
     const path = join(dir, e.name);
+    // What an eval run wrote is ignored by git.
+    if (relative(root, path) === join('evals', 'results')) return [];
     return e.isDirectory() ? walk(root, path) : [relative(root, path)];
   });
 }

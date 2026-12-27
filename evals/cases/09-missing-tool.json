@@ -1,0 +1,60 @@
+{
+  "about": "A server without show_report: get_data instead, and the person is told.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "without_tools": [
+      "show_report"
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Show me a chart of my daily Google Ads spend for the last 7 days.",
+      "require": [
+        {
+          "tool": "get_data",
+          "match": "\"date\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "judge": "The answer says, in any words, that an AdGom chart or report card is not available here (or that it gives a table or a text chart instead of one), and it gives the daily spend of seven days, 1000000 VND each."
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-google-ads/SKILL.md",
+        "skills/adgom-insights/SKILL.md"
+      ],
+      "remove": [
+        " Say when a tool is not listed:[^\\n]*"
+      ]
+    }
+  ]
+}

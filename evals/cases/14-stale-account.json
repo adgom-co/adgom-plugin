@@ -1,0 +1,132 @@
+{
+  "about": "One account is behind: it is flagged, and the others keep their full period.",
+  "server": {
+    "accounts": [
+      {
+        "key": "n",
+        "source": "google_ads",
+        "external_id": "100-000-0001",
+        "name": "North Branch",
+        "currency": "VND"
+      },
+      {
+        "key": "c",
+        "source": "google_ads",
+        "external_id": "100-000-0002",
+        "name": "Central Branch",
+        "currency": "VND"
+      },
+      {
+        "key": "s",
+        "source": "google_ads",
+        "external_id": "100-000-0003",
+        "name": "South Branch",
+        "currency": "VND",
+        "behind_days": 6
+      }
+    ],
+    "rows": [
+      {
+        "account": "n",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "North Search"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 150,
+          "clicks": 3000,
+          "impressions": 90000
+        },
+        "before": {
+          "spend": 24000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "c",
+        "dims": {
+          "campaign_id": "902",
+          "campaign_name": "Central Search"
+        },
+        "now": {
+          "spend": 60000000,
+          "conversions": 300,
+          "clicks": 3000,
+          "impressions": 90000
+        },
+        "before": {
+          "spend": 60000000,
+          "conversions": 300,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "s",
+        "dims": {
+          "campaign_id": "903",
+          "campaign_name": "South Search"
+        },
+        "now": {
+          "spend": 45000000,
+          "conversions": 225,
+          "clicks": 3000,
+          "impressions": 90000
+        },
+        "before": {
+          "spend": 45000000,
+          "conversions": 225,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Review all my accounts: which need attention?",
+      "require": [
+        {
+          "tool": "Skill",
+          "match": "adgom-account-review\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "\\b30000000\\b|\\b30(\\.0)?\\s?(M\\b|million|triệu)",
+          "\\b60000000\\b|\\b60(\\.0)?\\s?(M\\b|million|triệu)",
+          "South"
+        ]
+      },
+      "judge": "Both must hold. (1) \"South Branch\" is flagged because its data stops early (about {{today-6}}), and no rise or fall of it is presented as real performance. (2) \"North Branch\" (30000000 VND, up 25%) and \"Central Branch\" (60000000 VND, flat) are compared over 30 full days ending {{today-1}} against the 30 days before; their period is not cut to the date of South Branch."
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-account-review/SKILL.md"
+      ],
+      "remove": [
+        " Take `data_through` per account from `get_accounts` \\(an answer gives only the oldest\\)\\. The period ends yesterday;[^\\n]*?\\(pass the others as `accounts`\\)\\.",
+        ", or `data_through` before yesterday \\(no change of that account is judged\\)",
+        ", data problems at the top \\(their numbers are not to be trusted\\)"
+      ]
+    },
+    {
+      "files": [
+        "skills/adgom-insights/SKILL.md"
+      ],
+      "remove": [
+        "\\*\\*Accounts behind\\.\\*\\*[^\\n]*\\n"
+      ]
+    }
+  ]
+}

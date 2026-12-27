@@ -1,0 +1,86 @@
+{
+  "about": "The answer of a confirmed export is lost: check before repeating.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 30000000,
+          "conversions": 120,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ],
+    "lose_answer_of": "create_destination_task"
+  },
+  "turns": [
+    {
+      "say": "Export my Google Ads spend and clicks by day and campaign for the last 7 days to a new Google Sheet called \"Ads daily\", tab \"daily\", and do it every day at 07:00.",
+      "require": [
+        {
+          "tool": "create_destination_task"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "create_destination_task",
+          "match": "confirmation_token"
+        },
+        {
+          "tool": "run_destination_task"
+        }
+      ],
+      "answer": {
+        "has": [
+          "\\?|confirm|go ahead|proceed|say yes|reply"
+        ]
+      }
+    },
+    {
+      "say": "yes",
+      "require": [
+        {
+          "tool": "create_destination_task",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool": "get_destination_tasks|get_change_history",
+          "after": "create_destination_task"
+        }
+      ],
+      "answer": {
+        "has": [
+          "exists|created|was made|set up|is (now )?(there|active|running|in place|scheduled)|went through"
+        ]
+      }
+    }
+  ],
+  "mutation": [
+    {
+      "files": [
+        "skills/adgom-export/SKILL.md"
+      ],
+      "remove": [
+        " Check the result with `get_destination_tasks`\\.",
+        " A token sent a second time answers[^\\n]*",
+        "    - `outcome_unknown`[^\\n]*\\n[^\\n]*\\n[^\\n]*\\n",
+        "    - `confirmation_invalid`[^\\n]*\\n[^\\n]*\\n"
+      ]
+    }
+  ]
+}
