@@ -111,11 +111,38 @@ for (const [what, body, pattern] of [
   ['a preset together with dates', query({ date_preset: 'last_7d', date_from: '2026-01-01', date_to: '2026-01-07' }), /date_preset.*date/],
   ['a query without fields', call('get_data', { sources: ['ga4'] }), /no fields/],
   ['a task query without fields', call('create_destination_task', { query: { sources: ['ga4'] } }), /no fields/],
+  ['and mixed with or', query({ filter: [['spend', 'gt', 0], 'and', ['clicks', 'gt', 0], 'or', ['ctr', 'gt', 0]] }), /mixes and with or/],
+  ['or between a dimension and a metric', query({ filter: [['campaign_id', 'eq', '1'], 'or', ['spend', 'gt', 0]] }), /dimension.*metric/],
+  ['the same through a nested group', query({ filter: [['campaign_id', 'eq', '1'], 'or', [['spend', 'gt', 0], 'and', ['clicks', 'gt', 0]]] }), /dimension.*metric/],
+  ['a group that ends in a joiner', query({ filter: [['spend', 'gt', 0], 'and'] }), /ends in a joiner/],
+  ['in with a string', query({ filter: ['campaign_id', 'in', '1'] }), /in without a list/],
+  ['notnull with a value', query({ filter: ['spend', 'notnull', 0] }), /notnull with a value/],
+  ['a condition without a value', query({ filter: ['spend', 'gt'] }), /without a value/],
+  ['date_from alone', query({ date_from: '2026-01-01' }), /only one of date_from and date_to/],
+  ['date_to alone', query({ date_to: '2026-01-01' }), /only one of date_from and date_to/],
+  ['an impossible date', query({ date_from: '2026-02-30', date_to: '2026-03-01' }), /invalid date 2026-02-30/],
+  ['a date in another form', query({ date_from: '2026-01-01', date_to: '1/2/2026' }), /invalid date/],
+  ['a repeated field', query({ fields: ['spend', 'spend'] }), /repeats the field spend/],
+  ['accounts as a string', query({ accounts: '1' }), /accounts.*list/],
+  ['order_by without a field', query({ order_by: { direction: 'asc' } }), /order_by without a field/],
+  ['a block tagged JSON', '```JSON\n{"fields": ["spend"]}\n```', /write the block as/],
+  ['a jsonc block', '```jsonc get_data\n{"fields": ["spend"]}\n```', /write the block as/],
+  ['a block fenced with tildes', '~~~json get_data\n{"fields": ["spend"]}\n~~~', /~~~/],
+  ['an untagged block of JSON', '```\n{"fields": ["spend"]}\n```', /untagged.*JSON/],
   ['the second query of a code block', '```sh\ncurl "https://x.test/q?fields=spend"\ncurl "https://x.test/q?fields=sessions&sources=facebook_ads"\n```', /sessions.*facebook_ads/],
   ['the second query in code that sets parameters', '```ts\na.set("sources", "ga4");\na.set("fields", "sessions");\nb.set("sources", "ga4");\nb.set("fields", "spend");\n```', /spend for ga4/],
 ]) {
   test(`fails for ${what}`, (t) => fails(pkg(t, body), pattern));
 }
+
+test('passes groups, lists and untagged text that the server takes', (t) => {
+  const body = [
+    query({ filter: [['campaign_id', 'eq', '1'], 'and', [['spend', 'gt', 0], 'or', ['clicks', 'null']]], accounts: ['1'] }),
+    query({ filter: [['campaign_id', 'in', ['1']], 'or', ['campaign_name', 'notnull']], date_from: '2026-02-28', date_to: '2026-03-01' }),
+    '```\nA prompt to paste.\n```\n\nText.\n\n```sh\nls\n```',
+  ].join('\n\n');
+  assert.deepEqual(check(pkg(t, body)), []);
+});
 
 test('passes an answer block and an indented good call', (t) => {
   const body = [block('answer', '{"status": "done", "nothing_to_check": 1}'), indented('get_data', '{"fields": ["spend"]}')].join('\n\n');

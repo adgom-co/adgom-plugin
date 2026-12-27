@@ -199,7 +199,9 @@ function readCatalog(root) {
     if (id.startsWith('cf_')) return true;
     return within.length ? within.some((source) => sources.get(source)?.has(id)) : fields.has(id);
   };
-  return { sources, hasField };
+  const kinds = new Map(catalog.sources.flatMap((s) => s.fields.map((f) => [f.id, f.kind])));
+  const kindOf = (id) => kinds.get(id);
+  return { sources, hasField, kindOf };
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -225,37 +227,70 @@ function filterFields(filter) {
 }
 
 // A condition is [field, operator, value?]; a group joins conditions or groups
-// with "and" or "or".
-function checkFilter(filter, report) {
+// with "and" or "or", one of the two throughout. "or" cannot join a dimension
+// with a metric. Returns the kinds of field that the filter holds.
+function checkFilter(filter, kindOf, report) {
+  const none = new Set();
   if (!Array.isArray(filter) || !filter.length) {
     report('has a filter that is not a JSON array (not a string)');
-    return;
+    return none;
   }
-  const [first, operator] = filter;
+  const [first, operator, value] = filter;
   if (typeof first === 'string') {
-    if (!new RegExp(`^(${OPERATORS})$`).test(operator)) report(`has a filter with the unknown operator ${operator}`);
-    return;
+    if (!new RegExp(`^(${OPERATORS})$`).test(operator)) {
+      report(`has a filter with the unknown operator ${operator}`);
+    } else if (operator === 'null' || operator === 'notnull') {
+      if (filter.length > 2) report(`has ${operator} with a value`);
+    } else if (filter.length !== 3) {
+      report(`has a condition on ${first} without a value, or with more than one`);
+    } else if (operator === 'in' && !(Array.isArray(value) && value.length)) {
+      report('has in without a list');
+    }
+    return new Set([kindOf(first)]);
   }
+  if (filter.length % 2 === 0) report('has a filter group that ends in a joiner');
+  const joiners = new Set();
+  const kinds = new Set();
   filter.forEach((item, i) => {
-    if (i % 2 === 0) checkFilter(item, report);
-    else if (item !== 'and' && item !== 'or') report(`has a filter group joined by ${JSON.stringify(item)}`);
+    if (i % 2 === 0) {
+      for (const kind of checkFilter(item, kindOf, report)) kinds.add(kind);
+    } else if (item === 'and' || item === 'or') joiners.add(item);
+    else report(`has a filter group joined by ${JSON.stringify(item)}`);
   });
+  if (joiners.size > 1) report('has a filter group that mixes and with or');
+  if (joiners.has('or') && kinds.has('dimension') && kinds.has('metric')) {
+    report('has a filter that joins a dimension with a metric by or');
+  }
+  return kinds;
 }
 
+const isDate = (text) => typeof text === 'string' && /^\d{4}-\d\d-\d\d$/.test(text)
+  && !Number.isNaN(Date.parse(text)) && new Date(text).toISOString().startsWith(text);
+
 // What the server refuses in a query, apart from unknown names.
-function checkShape(query, report) {
-  const { sources, filter, limit, cursor, order_by: order, date_preset: preset } = query;
+function checkShape(query, catalog, report) {
+  const { fields, accounts, date_from: from, date_to: to, sources, filter, limit, cursor, order_by: order, date_preset: preset } = query;
   if (sources !== undefined && !Array.isArray(sources)) report('has sources that are not a list');
-  if (filter !== undefined) checkFilter(filter, report);
+  if (accounts !== undefined && !Array.isArray(accounts)) report('has accounts that are not a list');
+  if (Array.isArray(fields)) {
+    for (const id of new Set(fields.filter((f, i) => fields.indexOf(f) !== i))) report(`repeats the field ${id}`);
+  }
+  if ((from === undefined) !== (to === undefined)) report('has only one of date_from and date_to');
+  for (const date of [from, to]) {
+    if (date !== undefined && !isDate(date)) report(`has the invalid date ${date}`);
+  }
+  if (isDate(from) && isDate(to) && from > to) report('has a date_from after date_to');
+  if (filter !== undefined) checkFilter(filter, catalog.kindOf, report);
   if (limit !== undefined && !(Number.isInteger(limit) && limit >= 1 && limit <= 1000)) {
     report(`has the limit ${limit}, which is not 1 to 1000`);
   }
   if (order !== undefined && !isObject(order)) report('has an order_by that is not an object');
+  if (isObject(order) && order.field === undefined) report('has an order_by without a field');
   if (order?.direction !== undefined && !DIRECTIONS.includes(order.direction)) {
     report(`has the unknown direction ${order.direction}`);
   }
   if (cursor !== undefined && order !== undefined) report('has a cursor together with order_by');
-  if (preset !== undefined && (query.date_from !== undefined || query.date_to !== undefined)) {
+  if (preset !== undefined && (from !== undefined || to !== undefined)) {
     report('has a date_preset together with dates');
   }
 }
@@ -351,7 +386,7 @@ function checkBlock(tool, body, catalog, report) {
     const query = isObject(value.query) ? value.query : value;
     if (QUERY_TOOLS.has(tool) && !query.fields?.length) report(`has a ${tool} query with no fields`);
     if (value.chart !== undefined && !CHARTS.includes(value.chart)) report(`has the unknown chart ${value.chart}`);
-    checkShape(query, report);
+    checkShape(query, catalog, report);
     // A task has key_columns beside its query.
     checkQuery(query === value ? query : { ...query, key_columns: value.key_columns }, catalog, report);
   }
@@ -409,7 +444,11 @@ function checkTexts(root, files, report) {
     for (const word of unknownTools) report(path, `names the unknown tool ${word}`);
     const found = new Set(namedFields(text).filter((id) => !isField(id)).map((id) => `names the unknown field ${id}`));
     // A fence may be indented, as under a list item.
+    if (/^[ \t]*~~~/m.test(text)) found.add('has a block fenced with ~~~: use ```');
     for (const [, language, info, body] of text.matchAll(/^[ \t]*```(\w*)[ \t]*([^\n]*)\n([\s\S]*?)^[ \t]*```/gm)) {
+      // A block that only looks like a call would not be checked.
+      if (language !== 'json' && /^json/i.test(language)) found.add(`has a ${language} block: write the block as \`json <tool>\``);
+      if (!language && !info.trim() && /^\s*[[{]/.test(body)) found.add('has an untagged block of JSON: write `json <tool>`');
       if (language === 'json') checkBlock(info.trim(), body, catalog, (what) => found.add(what));
       else for (const query of codeQueries(body)) checkQuery(query, catalog, (what) => found.add(what));
     }
