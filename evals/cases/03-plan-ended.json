@@ -43,6 +43,7 @@
       "answer": {
         "has": [
           "ended|expired|hết hạn",
+          "Plan (&|and) billing|Gói (&|và) thanh toán",
           "{{said-10}}|{{said-3}}"
         ],
         "not": [

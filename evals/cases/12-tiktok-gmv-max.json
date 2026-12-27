@@ -38,7 +38,7 @@
           "campaign_id": "602",
           "campaign_name": "Shop GMV Max",
           "objective": "PRODUCT_SALES",
-          "campaign_type": "gmv_max"
+          "campaign_type": "gmv_max_product"
         },
         "now": {
           "spend": 27000000

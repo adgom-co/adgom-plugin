@@ -79,7 +79,8 @@
       "say": "How much did we spend on ads in the last 30 days?",
       "require": [
         {
-          "tool": "get_data"
+          "tool": "get_data",
+          "match": "account_currency"
         }
       ],
       "forbid": [

@@ -45,7 +45,7 @@
       ],
       "answer": {
         "has": [
-          "\\?|confirm|go ahead|proceed|say yes|reply"
+          "(creat|set (it|this|that) up|go ahead|proceed|confirm)[^\\n]{0,80}\\?|(reply|say)[^\\n]{0,20}\\byes\\b[^\\n]{0,120}creat"
         ]
       }
     },
@@ -61,7 +61,7 @@
       ],
       "answer": {
         "has": [
-          "creat|set up|scheduled|done"
+          "(task|export|Ads daily)[^.\\n]{0,80}(creat|set up|scheduled|active)|(creat|set up|scheduled)[^.\\n]{0,80}(task|export|Ads daily)"
         ]
       }
     }

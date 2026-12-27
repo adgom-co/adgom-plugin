@@ -46,7 +46,7 @@
       ],
       "answer": {
         "has": [
-          "\\?|confirm|go ahead|proceed|say yes|reply"
+          "(creat|set (it|this|that) up|go ahead|proceed|confirm)[^\\n]{0,80}\\?|(reply|say)[^\\n]{0,20}\\byes\\b[^\\n]{0,120}creat"
         ]
       }
     },
@@ -65,7 +65,7 @@
       ],
       "answer": {
         "has": [
-          "exists|created|was made|set up|is (now )?(there|active|running|in place|scheduled)|went through"
+          "(task|export|Ads daily)[^.\\n]{0,80}(exists|created|was made|set up|is (now )?(there|active|running|in place|scheduled)|went through)|(created|set up|made)[^.\\n]{0,60}(task|export|Ads daily)"
         ]
       }
     }

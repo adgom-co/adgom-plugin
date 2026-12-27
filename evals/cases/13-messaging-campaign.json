@@ -99,9 +99,11 @@
         " Messaging campaigns are never flagged\\.[^\\n]*",
         ", \"and\", \\[\\[\"messaging_conversations\", \"eq\", 0\\], \"or\", \\[\"messaging_conversations\", \"null\"\\]\\]",
         ", \"messaging_conversations\"",
-        "Then the messaging campaigns with cost per conversation, and[^.]*\\.",
-        "; a flagged one with conversations is shown apart, as above",
-        "\\*\\*A campaign with conversations is never a row of this table[^\\n]*"
+        "\\*\\*Open with the flagged campaigns without conversations[^\\n]*",
+        "Then the question, and the campaigns with conversations[^\\n]*\\n\\n(\\|[^\\n]*\\n)+",
+        "Then what else would be flagged if they are for messages \\(the other campaigns only\\), and",
+        " \\(without campaigns with conversations\\)",
+        "; a flagged one with conversations is shown apart, as above"
       ]
     },
     {

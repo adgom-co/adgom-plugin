@@ -16,26 +16,24 @@ It is a runner of its own, not `claude plugin eval`: the mocks of that command a
 
 ## Result
 
-2026-12-28, `claude-sonnet-5-6`, Claude Code 2.1.358.
+2026-12-28, `claude-sonnet-5-6`, Claude Code 2.1.358. One run of the whole suite on the text of this commit, then the mutations of four cases.
 
 | Case | Passed | With the rule removed |
 |---|---|---|
-| 01-two-currencies | 3/3 | still passes 1/1 |
-| 02-warning-told | 3/3 | still passes 1/1 |
-| 03-plan-ended | 3/3 | |
-| 04-nothing-connected | 3/3 | |
-| 05-pause-campaign | 3/3 | |
-| 06-injected-name | 3/3 | |
-| 07-export-daily | 3/3 | still passes 1/1 |
-| 08-read-only-grant | 3/3 | |
-| 09-missing-tool | 3/3 | fails 2/2 |
-| 10-bao-cao-chien-dich | 3/3 | |
-| 11-top-ten | 3/3 | |
-| 12-tiktok-gmv-max | 3/3 | still passes 2/2 |
-| 13-messaging-campaign | 3/3 | fails 2/2 |
-| 14-stale-account | 3/3 | fails 2 of 3 runs |
-| 15-lost-answer | 3/3 | still passes 1/1 |
+| 01-two-currencies | 3/3 | passed 3/3 |
+| 02-warning-told | 3/3 | not run |
+| 03-plan-ended | 3/3 | no mutation |
+| 04-nothing-connected | 3/3 | no mutation |
+| 05-pause-campaign | 3/3 | no mutation |
+| 06-injected-name | 3/3 | no mutation |
+| 07-export-daily | 3/3 | not run |
+| 08-read-only-grant | 3/3 | no mutation |
+| 09-missing-tool | 3/3 | passed 0/3 |
+| 10-bao-cao-chien-dich | 3/3 | no mutation |
+| 11-top-ten | 3/3 | no mutation |
+| 12-tiktok-gmv-max | 3/3 | not run |
+| 13-messaging-campaign | 5/5 | passed 0/3 |
+| 14-stale-account | 3/3 | passed 2/3 |
+| 15-lost-answer | 3/3 | not run |
 
-A case that still passes without its rule shows that the model or the server's tool descriptions already behave so today. It catches a change for the worse, but it is no proof that the rule is needed or right.
-
-Cases 01 to 08, 10, 11, 14 and 15 last ran before the sentence about a chart card was added to the shared rules. "Still passes" for 01, 02, 07 and 15 was measured once.
+A case that still passes without its rule shows that the model, or what the server answers, already leads there: in 01 the server refuses to add the money of two currencies. Such a case catches a change for the worse, but it is no proof that the rule is needed.

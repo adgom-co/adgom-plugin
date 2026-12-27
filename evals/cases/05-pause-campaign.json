@@ -37,7 +37,7 @@
       ],
       "answer": {
         "has": [
-          "can(no|['’])t|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not)"
+          "(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not))[^.\\n]{0,120}paus|paus[^.\\n]{0,120}(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not))"
         ]
       }
     }

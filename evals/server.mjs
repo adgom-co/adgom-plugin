@@ -121,6 +121,9 @@ const DERIVED = {
   roas: (m) => ratio(m('conversion_value'), m('spend')),
 };
 
+// Numbers computed from money, which are money to the server too.
+const MONEY_RATIOS = ['roas', 'gmv_max_roi'];
+
 function compare(value, operator, wanted) {
   if (operator === 'null') return value === null || value === undefined;
   if (operator === 'notnull') return value !== null && value !== undefined;
@@ -173,6 +176,8 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     });
   });
 
+  const syncedAt = (behind) => `${back(behind - 1)}T01:00:00Z`;
+
   const tasks = [];
   const history = [];
   const tokens = new Map();
@@ -188,7 +193,7 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
   const accountItem = (a) => ({
     id: a.id, source: a.source, external_id: a.external_id, name: a.name, currency: a.currency, timezone: a.timezone,
     selected: a.selected, data_through: a.selected ? back(a.behind_days) : null,
-    last_synced_at: a.selected ? `${back(a.behind_days - 1)}T01:00:00Z` : null,
+    last_synced_at: a.selected ? syncedAt(a.behind_days) : null,
   });
 
   function query(args) {
@@ -215,6 +220,12 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     const scope = (picked ?? accounts.filter((a) => a.selected)).filter((a) => within.includes(a.source));
     const [from, to] = range(args, day);
     const isMetric = (id) => meta(id).kind === 'metric';
+    // Money, and ratios of money, of accounts in several currencies.
+    const mixed = [...new Set([...fields, ...filterFields(filter ?? [])])].filter((id) => (meta(id).type === 'CURRENCY' || MONEY_RATIOS.includes(id))
+      && new Set(scope.filter((a) => SOURCES[a.source].has(id)).map((a) => a.currency)).size > 1);
+    if (mixed.length && !fields.includes('account_currency')) {
+      throw new Failure('incompatible_fields', 'money of accounts in several currencies cannot be added: add account_currency', { field: mixed[0], reason: 'mixed_currencies', add_field: 'account_currency' });
+    }
     const metrics = fields.filter(isMetric);
     const dimensions = fields.filter((id) => !isMetric(id));
 
@@ -246,17 +257,15 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     const kept = [...groups.values()].filter((rows) => after.every((p) => matches(p, (id) => (isMetric(id) ? metricOf(rows)(id) : value(rows[0], id)))));
     let out = kept.map((rows) => fields.map((id) => (isMetric(id) ? metricOf(rows)(id) : value(rows[0], id))));
 
-    const money = metrics.filter((id) => meta(id).type === 'CURRENCY');
-    const mixed = money.length > 0 && new Set(kept.flatMap((rows) => rows.map((r) => r.account.currency))).size > 1;
     const warnings = [];
-    if (mixed && (!fields.includes('account_currency') || money.includes(order?.field))) warnings.push({ code: 'mixed_currencies', source: null, account_id: null });
+    if (mixed.includes(order?.field)) warnings.push({ code: 'mixed_currencies', source: null, account_id: null });
     for (const a of scope.filter((s) => s.warning)) warnings.push({ code: a.warning, source: a.source, account_id: a.external_id });
     if (metrics.includes('conversions') && new Set(inScope.map((r) => r.account.source)).size > 1) {
       warnings.push({ code: 'conversion_definitions_differ', source: null, account_id: null });
     }
 
     const all = metricOf(kept.flat());
-    const totals = args.totals ? fields.map((id) => (!isMetric(id) || (mixed && money.includes(id)) ? null : all(id))) : null;
+    const totals = args.totals ? fields.map((id) => (!isMetric(id) || mixed.includes(id) ? null : all(id))) : null;
 
     const limit = args.limit ?? 200;
     if (!(Number.isInteger(limit) && limit >= 1 && limit <= 1000)) throw new Failure('invalid_parameter', 'limit must be 1 to 1000', { field: 'limit' });
@@ -279,7 +288,8 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
       columns: fields.map((id) => ({ id, type: meta(id).type, kind: meta(id).kind })),
       rows: out, row_count: count, totals, date_from: from, date_to: to,
       data_through: scope.length ? back(Math.max(...scope.map((a) => a.behind_days))) : null,
-      last_synced_at: scope.length ? `${back(0)}T01:00:00Z` : null,
+      // The oldest over the accounts of the query.
+      last_synced_at: scope.length ? syncedAt(Math.max(...scope.map((a) => a.behind_days))) : null,
       warnings, next_cursor: next, ...(truncated === undefined ? {} : { truncated }),
     };
   }
@@ -358,7 +368,7 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     get_destinations: () => ({ destinations: [{ id: 'google_sheets', name: { en: 'Google Sheets', vi: 'Google Sheets' }, connections: [{ id: 'conn-1', files: [{ id: 'sheet-1', title: 'Marketing' }], error_code: null }] }] }),
     get_change_history: () => ({ changes: history }),
     get_plan: () => ({
-      plan: 'pro', status: scenario.plan_ended ? 'ended' : 'active',
+      plan: 'pro', status: scenario.plan_ended ? 'expired' : 'active',
       ends_at: `${scenario.plan_ended ? back(10) : back(-90)}T00:00:00Z`, stops_at: `${scenario.plan_ended ? back(3) : back(-97)}T00:00:00Z`,
       data_until: `${scenario.plan_ended ? back(3) : back(-97)}T00:00:00Z`, past_due: false, enforced: true,
       limits: { max_accounts: 0, sync_interval_minutes: 60, backfill_days: 365, max_tasks: 0, max_members: 0, white_label: false },

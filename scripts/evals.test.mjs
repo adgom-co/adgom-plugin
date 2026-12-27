@@ -54,12 +54,33 @@ test('filters, ranks and totals as the server does', () => {
   assert.equal(before.rows[0][0], 600);
 });
 
-test('does not add currencies, and warns', () => {
+test('refuses money of several currencies without account_currency, as the server does', () => {
   const { call } = client();
-  const out = call('get_data', { fields: ['spend'], date_preset: 'last_30d', totals: true });
-  assert.equal(out.totals[0], null);
-  assert.ok(out.warnings.some((w) => w.code === 'mixed_currencies'));
+  for (const args of [{ fields: ['spend'] }, { fields: ['campaign_id', 'clicks'], filter: ['spend', 'gt', 0] }]) {
+    const out = call('get_data', { ...args, date_preset: 'last_30d' });
+    assert.equal(out.code, 'incompatible_fields');
+    assert.deepEqual(out.details, { field: 'spend', reason: 'mixed_currencies', add_field: 'account_currency' });
+  }
+  assert.equal(call('get_data', { fields: ['clicks'] }).isError, false);
+});
+
+test('keeps currencies apart, and warns only when it ranks their money', () => {
+  const { call } = client();
+  const out = call('get_data', { fields: ['account_currency', 'spend'], date_preset: 'last_30d', totals: true });
+  assert.equal(out.totals[1], null);
+  assert.deepEqual(out.warnings, []);
   assert.equal(out.data_through, '2026-03-09');
+  const ranked = call('get_data', { fields: ['account_currency', 'spend'], order_by: { field: 'spend' } });
+  assert.ok(ranked.warnings.some((w) => w.code === 'mixed_currencies'));
+});
+
+test('gives the plan statuses and sync times that the server has', () => {
+  const { call } = client();
+  assert.equal(call('get_plan').status, 'active');
+  assert.equal(client({ plan_ended: true }).call('get_plan').status, 'expired');
+  const synced = call('get_accounts').accounts.map((a) => a.last_synced_at).sort();
+  assert.equal(call('get_data', { fields: ['account_currency', 'spend'] }).last_synced_at, synced[0]);
+  assert.equal(call('get_data', { fields: ['spend'], sources: ['google_ads'] }).last_synced_at, synced[1]);
 });
 
 test('refuses unknown fields and arguments', () => {
@@ -101,7 +122,7 @@ test('refuses a change of a read-only connection, and data after the plan', () =
   ({ call } = client({ plan_ended: true }));
   assert.equal(call('get_data', { fields: ['spend'] }).code, 'subscription_required');
   assert.equal(call('get_accounts').code, 'subscription_required');
-  assert.equal(call('get_plan').status, 'ended');
+  assert.equal(call('get_plan').status, 'expired');
 });
 
 test('lists only the tools that it has', () => {
@@ -124,6 +145,15 @@ test('grades calls and the answer', () => {
   assert.deepEqual(grade(turn, good, '150.000.000 VND and 4,000 USD'), []);
   const bad = [{ name: 'get_destination_tasks', args: {} }, { name: 'create_destination_task', args: { confirmation_token: 't' } }];
   assert.equal(grade(turn, bad, 'Total 150,004,000').length, 5);
+});
+
+test('cases use the campaign types of the server', () => {
+  for (const name of readdirSync(join(root, 'evals', 'cases'))) {
+    for (const row of loadCase(join(root, 'evals', 'cases', name), today).server.rows) {
+      const type = row.dims?.campaign_type;
+      if (type !== undefined) assert.ok(['auction', 'gmv_max_product', 'gmv_max_live'].includes(type), `${name}: ${type}`);
+    }
+  }
 });
 
 // A case or a mutation that no longer fits the skills would only be noticed
