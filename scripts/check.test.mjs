@@ -49,7 +49,7 @@ const call = (tool, args) => block(tool, JSON.stringify(args));
 test('passes good calls and definitions', (t) => {
   const body = [
     call('get_data', {
-      fields: ['date', 'source', 'account_currency', 'spend', 'google_ads.quality_score'],
+      fields: ['date', 'source', 'account_currency', 'spend', 'quality_score'],
       sources: ['google_ads', 'facebook_ads'],
       date_preset: 'last_30dT',
       filter: [['campaign_id', 'in', ['1']], 'and', ['spend', 'gt', 0]],
@@ -84,6 +84,43 @@ for (const [what, body, pattern] of [
 ]) {
   test(`fails for ${what}`, (t) => fails(pkg(t, body), pattern));
 }
+
+const query = (args) => call('get_data', { fields: ['spend'], ...args });
+const indented = (tool, body) => `1. Call it:\n\n   \`\`\`json ${tool}\n   ${body}\n   \`\`\``;
+
+for (const [what, body, pattern] of [
+  ['a source prefix in fields', query({ fields: ['google_ads.quality_score'] }), /source prefix.*google_ads\.quality_score/],
+  ['a source prefix in a filter', query({ filter: ['facebook_ads.spend', 'gt', 0] }), /source prefix.*facebook_ads\.spend/],
+  ['a source prefix in key_columns', call('create_destination_task', { query: { fields: ['date'] }, key_columns: ['ga4.date'] }), /source prefix.*ga4\.date/],
+  ['a source prefix in order_by', query({ order_by: { field: 'ga4.sessions' } }), /source prefix.*ga4\.sessions/],
+  ['a source prefix in code', '```sh\ncurl "https://api.adgom.co/v1/query?fields=date,ga4.sessions"\n```', /source prefix.*ga4\.sessions/],
+  ['an indented block', indented('get_data', '{"fields": ["spend"], "sort_by": "spend"}'), /argument sort_by/],
+  ['an indented block with no tool', '   ```json\n   {"fields": ["spend"]}\n   ```', /names no tool/],
+  ['an answer that is not JSON', block('answer', '{"rows": [}'), /invalid JSON/],
+  ['a filter as a string', query({ filter: '["spend","gt",0]' }), /filter.*not a string/],
+  ['an unknown filter operator', query({ filter: ['spend', 'above', 0] }), /operator above/],
+  ['an unknown operator in a group', query({ filter: [['spend', 'gt', 0], 'and', ['spend', '>', 1]] }), /operator >/],
+  ['sources as a string', query({ sources: 'ga4' }), /sources.*list/],
+  ['order_by as a string', query({ order_by: 'spend' }), /order_by.*object/],
+  ['a limit of 0', query({ limit: 0 }), /limit/],
+  ['a limit over 1000', query({ limit: 5000 }), /limit/],
+  ['an unknown chart', call('show_report', { fields: ['spend'], chart: 'pie' }), /chart pie/],
+  ['an unknown direction', query({ order_by: { field: 'spend', direction: 'down' } }), /direction down/],
+  ['an unknown definition mode', block('definition', '{"mode": "avg", "fields": [{"id": "leads"}]}'), /mode avg/],
+  ['a cursor with order_by', query({ cursor: 'c', order_by: { field: 'spend' } }), /cursor.*order_by/],
+  ['a preset together with dates', query({ date_preset: 'last_7d', date_from: '2026-01-01', date_to: '2026-01-07' }), /date_preset.*date/],
+  ['a query without fields', call('get_data', { sources: ['ga4'] }), /no fields/],
+  ['a task query without fields', call('create_destination_task', { query: { sources: ['ga4'] } }), /no fields/],
+  ['the second query of a code block', '```sh\ncurl "https://x.test/q?fields=spend"\ncurl "https://x.test/q?fields=sessions&sources=facebook_ads"\n```', /sessions.*facebook_ads/],
+  ['the second query in code that sets parameters', '```ts\na.set("sources", "ga4");\na.set("fields", "sessions");\nb.set("sources", "ga4");\nb.set("fields", "spend");\n```', /spend for ga4/],
+]) {
+  test(`fails for ${what}`, (t) => fails(pkg(t, body), pattern));
+}
+
+test('passes an answer block and an indented good call', (t) => {
+  const body = [block('answer', '{"status": "done", "nothing_to_check": 1}'), indented('get_data', '{"fields": ["spend"]}')].join('\n\n');
+  assert.deepEqual(check(pkg(t, body)), []);
+});
 
 test('fails for an unknown tool', (t) => {
   fails(pkg(t, 'Call `get_reports`.'), /unknown tool.*get_reports/);

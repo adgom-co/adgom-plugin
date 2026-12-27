@@ -53,8 +53,15 @@ const TOOL_ARGS = {
   deselect_accounts: SELECTION,
 };
 const TOOLS = new Set(Object.keys(TOOL_ARGS));
-// What the info string of a json block names, beside a tool: a custom field's definition.
+// What the info string of a json block names, beside a tool: a custom field's
+// definition, or an answer of the server, which is only parsed.
 const DEFINITION_BLOCK = 'definition';
+const ANSWER_BLOCK = 'answer';
+// The tools that read data, and so need fields.
+const QUERY_TOOLS = new Set(['get_data', 'show_report', 'create_destination_task']);
+const CHARTS = ['line', 'bar', 'none'];
+const DIRECTIONS = ['asc', 'desc'];
+const MODES = ['formula', 'sum', 'first', 'rules'];
 
 // Words that skills write as code and that are no tool and no field: inputs,
 // answer keys, values, and error and warning codes of the server.
@@ -206,6 +213,42 @@ function filterFields(filter) {
   return filter.flatMap(filterFields);
 }
 
+// A condition is [field, operator, value?]; a group joins conditions or groups
+// with "and" or "or".
+function checkFilter(filter, report) {
+  if (!Array.isArray(filter) || !filter.length) {
+    report('has a filter that is not a JSON array (not a string)');
+    return;
+  }
+  const [first, operator] = filter;
+  if (typeof first === 'string') {
+    if (!new RegExp(`^(${OPERATORS})$`).test(operator)) report(`has a filter with the unknown operator ${operator}`);
+    return;
+  }
+  filter.forEach((item, i) => {
+    if (i % 2 === 0) checkFilter(item, report);
+    else if (item !== 'and' && item !== 'or') report(`has a filter group joined by ${JSON.stringify(item)}`);
+  });
+}
+
+// What the server refuses in a query, apart from unknown names.
+function checkShape(query, report) {
+  const { sources, filter, limit, cursor, order_by: order, date_preset: preset } = query;
+  if (sources !== undefined && !Array.isArray(sources)) report('has sources that are not a list');
+  if (filter !== undefined) checkFilter(filter, report);
+  if (limit !== undefined && !(Number.isInteger(limit) && limit >= 1 && limit <= 1000)) {
+    report(`has the limit ${limit}, which is not 1 to 1000`);
+  }
+  if (order !== undefined && !isObject(order)) report('has an order_by that is not an object');
+  if (order?.direction !== undefined && !DIRECTIONS.includes(order.direction)) {
+    report(`has the unknown direction ${order.direction}`);
+  }
+  if (cursor !== undefined && order !== undefined) report('has a cursor together with order_by');
+  if (preset !== undefined && (query.date_from !== undefined || query.date_to !== undefined)) {
+    report('has a date_preset together with dates');
+  }
+}
+
 // The sources, date preset and fields of a query.
 function checkQuery(query, catalog, report) {
   const named = [query.sources ?? []].flat();
@@ -216,12 +259,14 @@ function checkQuery(query, catalog, report) {
   if (preset !== undefined && !PRESET_VALUE.test(preset)) report(`names the unknown date preset ${preset}`);
   const within = named.filter((source) => catalog.sources.has(source));
   const used = [...(query.fields ?? []), ...(query.key_columns ?? []), ...filterFields(query.filter)];
-  for (const id of used) {
-    if (!catalog.hasField(id, within)) {
+  const order = query.order_by?.field;
+  for (const id of new Set([...used, ...(order === undefined ? [] : [order])])) {
+    if (typeof id === 'string' && id.includes('.')) {
+      report(`has a source prefix, which only a formula takes: ${id}`);
+    } else if (used.includes(id) && !catalog.hasField(id, within)) {
       report(`names the unknown field ${id}${within.length ? ` for ${within.join(', ')}` : ''}`);
     }
   }
-  const order = query.order_by?.field;
   if (order !== undefined && query.fields && !query.fields.includes(order)) {
     report(`has an order_by on ${order}, which is not in fields`);
   }
@@ -229,6 +274,9 @@ function checkQuery(query, catalog, report) {
 
 // The inputs of a definition, each in its source or in that of the whole field.
 function checkDefinition(definition, source, catalog, report) {
+  if (definition.mode !== undefined && !MODES.includes(definition.mode)) {
+    report(`has the unknown definition mode ${definition.mode}`);
+  }
   const inputs = [...(definition.fields ?? []), ...(definition.rules ?? []).map((rule) => rule.field)];
   for (const input of inputs.filter(isObject)) {
     const only = input.source ?? source;
@@ -260,6 +308,14 @@ function jsonObjects(body) {
 
 // Every json block names, after "json", the tool whose arguments it holds.
 function checkBlock(tool, body, catalog, report) {
+  if (tool === ANSWER_BLOCK) {
+    try {
+      jsonObjects(body);
+    } catch {
+      report('has invalid JSON in an answer block');
+    }
+    return;
+  }
   if (tool !== DEFINITION_BLOCK && !TOOLS.has(tool)) {
     report(`has a json block that names no tool: write "json <tool>" or "json ${DEFINITION_BLOCK}"`);
     return;
@@ -281,14 +337,27 @@ function checkBlock(tool, body, catalog, report) {
       report(`names the unknown source ${value.source}`);
     }
     if (isObject(value.definition)) checkDefinition(value.definition, value.source, catalog, report);
-    checkQuery(isObject(value.query) ? value.query : value, catalog, report);
+    const query = isObject(value.query) ? value.query : value;
+    if (QUERY_TOOLS.has(tool) && !query.fields?.length) report(`has a ${tool} query with no fields`);
+    if (value.chart !== undefined && !CHARTS.includes(value.chart)) report(`has the unknown chart ${value.chart}`);
+    checkShape(query, report);
+    // A task has key_columns beside its query.
+    checkQuery(query === value ? query : { ...query, key_columns: value.key_columns }, catalog, report);
   }
 }
 
-// A query that code builds, as in url.searchParams.set("fields", "a,b") or ?fields=a,b.
-function codeQuery(body) {
-  const value = (name) => new RegExp(`(?:["']${name}["']\\s*,\\s*["']|[?&\\s'"]${name}=)([\\w.,]+)`).exec(body)?.[1];
-  return { fields: value('fields')?.split(','), sources: value('sources')?.split(','), date_preset: value('date_preset') };
+// The queries that code builds, as in url.searchParams.set("fields", "a,b") or
+// ?fields=a,b. A parameter that comes again starts the next query.
+function codeQueries(body) {
+  const names = 'fields|sources|date_preset';
+  const parameter = new RegExp(`(?:["'](${names})["']\\s*,\\s*["']|[?&\\s'"](${names})=)([\\w.,]+)`, 'g');
+  const queries = [{}];
+  for (const [, set, inUrl, value] of body.matchAll(parameter)) {
+    const name = set ?? inUrl;
+    if (queries.at(-1)[name] !== undefined) queries.push({});
+    queries.at(-1)[name] = name === 'date_preset' ? value : value.split(',');
+  }
+  return queries;
 }
 
 // The field ids that a text names in arguments, filters and query strings.
@@ -328,13 +397,14 @@ function checkTexts(root, files, report) {
     }
     for (const word of unknownTools) report(path, `names the unknown tool ${word}`);
     const found = new Set(namedFields(text).filter((id) => !isField(id)).map((id) => `names the unknown field ${id}`));
-    for (const [, language, info, body] of text.matchAll(/^```(\w*)[ \t]*([^\n]*)\n([\s\S]*?)^```/gm)) {
+    // A fence may be indented, as under a list item.
+    for (const [, language, info, body] of text.matchAll(/^[ \t]*```(\w*)[ \t]*([^\n]*)\n([\s\S]*?)^[ \t]*```/gm)) {
       if (language === 'json') checkBlock(info.trim(), body, catalog, (what) => found.add(what));
-      else checkQuery(codeQuery(body), catalog, (what) => found.add(what));
+      else for (const query of codeQueries(body)) checkQuery(query, catalog, (what) => found.add(what));
     }
     for (const what of found) report(path, what);
     // Inline code that is one plain word; fenced blocks are read above.
-    const prose = text.replace(/^```[\s\S]*?^```/gm, '');
+    const prose = text.replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, '');
     for (const [, word] of prose.matchAll(/`((?:[a-z_]+\.)?[a-z][a-z0-9_]*)`/g)) {
       if (!isWord(word) && !unknownTools.has(word)) report(path, `names the unknown name ${word}`);
     }
