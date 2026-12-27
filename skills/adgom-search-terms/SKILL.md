@@ -51,7 +51,7 @@ The user wants to clean up or extend the keywords of Google Ads from what people
 
 ```json get_data
 {
-  "fields": ["search_term", "search_term_status", "campaign_name", "ad_group_name", "clicks", "conversions"],
+  "fields": ["search_term", "search_term_status", "campaign_name", "ad_group_name", "account_currency", "spend", "clicks", "conversions"],
   "sources": ["google_ads"],
   "filter": ["search_term", "in", ["example term", "another term"]],
   "date_preset": "last_30d",
@@ -61,7 +61,7 @@ The user wants to clean up or extend the keywords of Google Ads from what people
 
    - A term can also carry an old status on older days.
    - Buy list: drop terms that are `ADDED`, `EXCLUDED` or `ADDED_EXCLUDED` in any row.
-   - Exclude list: drop terms that are `EXCLUDED` or `ADDED_EXCLUDED` in any row.
+   - Exclude list: a term that is `EXCLUDED` or `ADDED_EXCLUDED` in one place and still spends in another is not in it: list it apart as "already excluded in some places", with the ad groups where it still runs (those with no excluded row for it). Excluded everywhere it ran: drop it.
    - Exclude list: move terms that are `ADDED` anywhere to a third list, "your own keywords that do not convert": pausing is the choice there, not excluding.
 7. The rule on spend and conversions decides here; do not drop terms for having under 1,000 impressions (few terms have that many). Show impressions and clicks, and call a term with very few clicks weak evidence.
 
@@ -106,8 +106,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

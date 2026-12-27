@@ -33,28 +33,28 @@ The user asks what spends badly and could be cut or fixed.
    }
    ```
 
-   Then, for `OUTCOME_SALES`, A from the `totals` of its campaigns **without the messaging ones** (conversations but no purchases or leads). `cost_per_conversion` in `totals` is A:
+   Then, for `OUTCOME_SALES`, A from the `totals` of its campaigns **without the messaging ones** (conversations but no purchases). `cost_per_conversion` in `totals` is A:
 
    ```json get_data
    {
      "fields": ["account_id", "account_currency", "campaign_id", "spend", "conversions", "cost_per_conversion"],
      "sources": ["facebook_ads"],
-     "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [["conversions", "gt", 0], "or", ["leads", "gt", 0], "or", ["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]],
+     "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [["conversions", "gt", 0], "or", ["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]],
      "date_preset": "last_30d",
      "limit": 1,
      "totals": true
    }
    ```
 
-   `OUTCOME_LEADS`: the same call with that objective and `leads` in `fields`; A = total `spend` / total `leads`. `OUTCOME_APP_PROMOTION` or `APP_INSTALLS`: with `app_installs`. Any other objective: not judged; show its spend and ask what it is for.
+   `OUTCOME_LEADS`: the same call with that objective, `leads` in `fields` and `["leads", "gt", 0]` in place of the `conversions` condition; A = total `spend` / total `leads`. `OUTCOME_APP_PROMOTION` or `APP_INSTALLS`: the same with `app_installs`. Any other objective: not judged; show its spend and ask what it is for.
 
-   The messaging campaigns, always listed apart with cost per conversation (`spend` / `messaging_conversations`) and the question what they are for:
+   Campaigns with conversations. Those with 0 results of their goal are messaging campaigns, always listed apart with cost per conversation (`spend` / `messaging_conversations`) and the question what they are for:
 
    ```json get_data
    {
-     "fields": ["account_id", "account_currency", "campaign_id", "objective", "spend", "messaging_conversations"],
+     "fields": ["account_id", "account_currency", "campaign_id", "objective", "spend", "conversions", "leads", "app_installs", "messaging_conversations"],
      "sources": ["facebook_ads"],
-     "filter": [["messaging_conversations", "gt", 0], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["leads", "eq", 0], "or", ["leads", "null"]]],
+     "filter": ["messaging_conversations", "gt", 0],
      "date_preset": "last_30d",
      "order_by": {"field": "spend"},
      "limit": 100
@@ -73,13 +73,15 @@ The user asks what spends badly and could be cut or fixed.
    ```
 
    No results (A empty, or a total of 0): there is no average, so say so and judge nothing of that goal. Say how many results each A rests on.
-4. Flag a campaign when (spend > A **and** 0 results) **or** cost per result > 2 × A. Messaging campaigns are never flagged. Meta sales, with A = 250000 (the server filters):
+4. Flag a campaign when (spend > A **and** 0 results) **or** cost per result > 2 × A. Messaging campaigns are never flagged. A flagged campaign that has conversations is not called wasted: show it apart with its cost per conversation and ask what it is for. If it is for messages, take its spend and results out of A and apply the rule again. A becomes (total spend − its spend) / (total results − its results); until the user answers, give that outcome too, marked "if it is for messages".
+
+Meta sales, with A = 250000 (the server filters):
 
 ```json get_data
 {
-  "fields": ["account_currency", "account_id", "campaign_id", "impressions", "spend", "conversions", "cost_per_conversion"],
+  "fields": ["account_currency", "account_id", "campaign_id", "impressions", "spend", "conversions", "cost_per_conversion", "leads", "messaging_conversations"],
   "sources": ["facebook_ads"],
-  "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"], "or", ["leads", "gt", 0]]], "or", ["cost_per_conversion", "gt", 500000]]],
+  "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]], "or", ["cost_per_conversion", "gt", 500000]]],
   "date_preset": "last_30d",
   "order_by": {"field": "spend"},
   "limit": 100,
@@ -89,11 +91,11 @@ The user asks what spends badly and could be cut or fixed.
 
    - Google: `sources` `["google_ads"]` and `filter` `[[["spend", "gt", 250000], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]]], "or", ["cost_per_conversion", "gt", 500000]]`.
    - TikTok: `["campaign_type", "eq", "auction"]`, `"and"`, `["objective", "eq", …]` of the row, `"and"`, then the Google filter as a group.
-   - Meta leads and app installs: the server has no such cost field to filter on. Read the campaigns of that objective (`fields` with `conversions`, `leads` or `app_installs`, `messaging_conversations`; `order_by` spend, `limit` 1000) and apply the rule yourself, leaving the messaging ones out.
+   - Meta leads and app installs: the server has no such cost field to filter on. Read the campaigns of that objective (`fields` with `conversions`, `leads` or `app_installs`, `messaging_conversations`; `order_by` spend, `limit` 1000) and apply the rule yourself, leaving the messaging ones out; a flagged one with conversations is shown apart, as above.
    - `truncated` true: you hold the most expensive; say so. `totals` gives the flagged spend in full.
    - Then the names of the flagged ids, as under "Renames" in adgom-insights.
 5. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
-6. For the flagged campaigns read the period before (`filter` `campaign_id` `in` the ids, same `fields`, no name fields), to say whether this is new or lasting. For more detail repeat step 4 with `ad_id` instead of `campaign_id` (names looked up afterwards) (TikTok ads then take no `campaign_type` condition: they hold no GMV Max). Keep A from the campaigns.
+6. For the flagged campaigns read the period before (`filter` `campaign_id` `in` the ids, same `fields`, no name fields), to say whether this is new or lasting. For more detail repeat step 4 with `ad_id` instead of `campaign_id` (names looked up afterwards; TikTok ads then take no `campaign_type` condition: they hold no GMV Max). Keep A from the campaigns.
 
 ## Answer
 
@@ -134,8 +136,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

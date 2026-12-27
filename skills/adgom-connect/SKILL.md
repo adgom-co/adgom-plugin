@@ -22,7 +22,7 @@ Connecting or reconnecting a platform, starting or stopping the sync of accounts
 1. Call `get_accounts` with `source`. Use `id`, not `external_id`.
 2. Call `select_accounts` or `deselect_accounts` with `source` and `account_ids` (1 to 500), without `confirmation_token`. Nothing changes.
 3. Show the `preview`: the accounts, `selected_accounts` now and `selected_accounts_after`, `max_accounts` (0 means no limit) and `effect`, in full. Wait for a yes.
-4. Call the same tool with the same arguments plus the `confirmation_token`. It lives 10 minutes and works once: sent again it answers `outcome_unknown`, so read `get_accounts` to see what is selected. Report done only when `status` is `done`.
+4. Call the same tool with the same arguments plus the `confirmation_token`. It lives 10 minutes and works once: sent again it answers `outcome_unknown`, or `confirmation_invalid` once it has expired, so read `get_accounts` to see what is selected before starting over. Report done only when `status` is `done`.
 
 ### Old or missing data
 
@@ -73,8 +73,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

@@ -33,28 +33,28 @@ The user wants to know which ads work and could take more money.
    }
    ```
 
-   Then, for `OUTCOME_SALES`, A from the `totals` of its campaigns **without the messaging ones** (conversations but no purchases or leads). `cost_per_conversion` in `totals` is A:
+   Then, for `OUTCOME_SALES`, A from the `totals` of its campaigns **without the messaging ones** (conversations but no purchases). `cost_per_conversion` in `totals` is A:
 
    ```json get_data
    {
      "fields": ["account_id", "account_currency", "campaign_id", "spend", "conversions", "cost_per_conversion"],
      "sources": ["facebook_ads"],
-     "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [["conversions", "gt", 0], "or", ["leads", "gt", 0], "or", ["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]],
+     "filter": [["objective", "eq", "OUTCOME_SALES"], "and", [["conversions", "gt", 0], "or", ["messaging_conversations", "eq", 0], "or", ["messaging_conversations", "null"]]],
      "date_preset": "last_30d",
      "limit": 1,
      "totals": true
    }
    ```
 
-   `OUTCOME_LEADS`: the same call with that objective and `leads` in `fields`; A = total `spend` / total `leads`. `OUTCOME_APP_PROMOTION` or `APP_INSTALLS`: with `app_installs`. Any other objective: not judged; show its spend and ask what it is for.
+   `OUTCOME_LEADS`: the same call with that objective, `leads` in `fields` and `["leads", "gt", 0]` in place of the `conversions` condition; A = total `spend` / total `leads`. `OUTCOME_APP_PROMOTION` or `APP_INSTALLS`: the same with `app_installs`. Any other objective: not judged; show its spend and ask what it is for.
 
-   The messaging campaigns, always listed apart with cost per conversation (`spend` / `messaging_conversations`) and the question what they are for:
+   Campaigns with conversations. Those with 0 results of their goal are messaging campaigns, always listed apart with cost per conversation (`spend` / `messaging_conversations`) and the question what they are for:
 
    ```json get_data
    {
-     "fields": ["account_id", "account_currency", "campaign_id", "objective", "spend", "messaging_conversations"],
+     "fields": ["account_id", "account_currency", "campaign_id", "objective", "spend", "conversions", "leads", "app_installs", "messaging_conversations"],
      "sources": ["facebook_ads"],
-     "filter": [["messaging_conversations", "gt", 0], "and", [["conversions", "eq", 0], "or", ["conversions", "null"]], "and", [["leads", "eq", 0], "or", ["leads", "null"]]],
+     "filter": ["messaging_conversations", "gt", 0],
      "date_preset": "last_30d",
      "order_by": {"field": "spend"},
      "limit": 100
@@ -73,6 +73,7 @@ The user wants to know which ads work and could take more money.
    ```
 
    No results (A empty, or a total of 0): there is no average, so say so and judge nothing of that goal. Say how many results each A rests on.
+   A campaign with conversations, results and a cost per result over 2 × A may be for messages: show it with its cost per conversation and ask. If it is for messages, take its spend and results out of A and pick the winners again.
 4. Winners: at least 10 results and cost per result under 0.8 × A. Meta sales, with A = 250000:
 
 ```json get_data
@@ -88,7 +89,7 @@ The user wants to know which ads work and could take more money.
 
    - Google: no `objective` condition; `ad_type` also in `fields`. TikTok: its `objective`, no `campaign_type` (ads hold no GMV Max).
    - Meta leads: `filter` `[["objective", "eq", "OUTCOME_LEADS"], "and", ["leads", "gte", 10]]` (app installs: that objective and `app_installs`), read `spend`, and compute cost per result yourself.
-   - Messaging ads (conversations, no purchases or leads): list apart with cost per conversation; they are not winners against A.
+   - Messaging ads (conversations, no results of their goal): list apart with cost per conversation; they are not winners against A.
    - Then the names, as under "Renames" in adgom-insights (`ad_id`, `ad_name`, and for Google `ad_group_name`: many ads have no name).
    - No rows: say that no ad passes, and show the closest ones with their counts.
 5. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
@@ -133,8 +134,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

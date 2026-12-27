@@ -28,7 +28,7 @@ The user asks about the health of Google search keywords, or why ads are missing
 
    `truncated` true: only the 200 keywords that spent most were read; say so, and that bands count only those.
 
-   Their words and names, newest first; take the first row of each `ad_group_id` and `keyword_id`:
+   Their words and names, newest first, at most 30 ids a call; take the first row of each `ad_group_id` and `keyword_id`:
 
 ```json get_data
 {"fields": ["date", "account_id", "campaign_name", "ad_group_id", "ad_group_name", "keyword_id", "keyword_text", "keyword_match_type", "keyword_status"], "sources": ["google_ads"], "filter": ["keyword_id", "in", ["111", "222"]], "date_preset": "last_30d", "order_by": {"field": "date"}, "limit": 1000}
@@ -104,8 +104,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

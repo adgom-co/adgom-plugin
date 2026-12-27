@@ -31,7 +31,7 @@ The user wants a report on how advertising campaigns did against the period befo
 
    `truncated` true: say that the table holds the 50 campaigns that spent most; the totals still cover all.
 4. The same campaigns in the period before: the same `fields`, the earlier dates, `filter` `["campaign_id", "in", [ids of step 3]]` (keep the currency condition), no `order_by`.
-5. Campaigns that stopped: the call of step 3 with the earlier dates and no id filter. For each id there that step 3 lacks, ask for it in this period by id before calling it stopped. Its `totals` are the previous overall figures.
+5. Campaigns that stopped: the call of step 3 with the earlier dates and no id filter. For each id there that step 3 lacks, ask for it in this period by id before calling it stopped; names of stopped campaigns come from the earlier dates. Its `totals` are the previous overall figures.
 6. Meta and TikTok need their objective, or a lead campaign looks like a failure (again per currency):
 
 ```json get_data
@@ -45,7 +45,7 @@ The user wants a report on how advertising campaigns did against the period befo
 }
 ```
 
-   Result and cost per result follow "What a result is" in adgom-insights, messaging campaigns apart. Call it again for the earlier dates with the same ids. For `tiktok_ads` call with `objective`, `campaign_type`, `spend` `campaign_id` and `conversions` (the event its ad groups optimize for): campaigns whose type is not `auction` (GMV Max) get spend only, and TikTok's `cost_per_conversion`, also in `totals`, then includes their spend: read ratios in a call filtered `["campaign_type", "eq", "auction"]`.
+   Result and cost per result follow "What a result is" in adgom-insights, messaging campaigns apart. Call it again for the earlier dates with the same ids. For `tiktok_ads` call with `objective`, `campaign_type`, `spend`, `campaign_id` and `conversions` (the event its ad groups optimize for): campaigns whose type is not `auction` (GMV Max) get spend only, and TikTok's `cost_per_conversion`, also in `totals`, then includes their spend: read ratios in a call filtered `["campaign_type", "eq", "auction"]`.
 7. Change = (now − before) / before. No row or 0 before: write "new", not a percentage. No rows at all before (account just connected, warning `backfilling`): report this period only and say there is nothing to compare.
 8. Under 1,000 impressions in the period is **too little data**: list such items apart and do not judge them (a default; the user can change it).
 
@@ -91,8 +91,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

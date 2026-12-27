@@ -92,8 +92,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->
@@ -102,10 +102,10 @@ Answer in the language of the question.
 
 **What a result is.** Judge campaigns by their goal; cost per result = spend of the campaigns of one goal / their results.
 
-- `facebook_ads`: `OUTCOME_SALES` → purchases (`conversions`), `OUTCOME_LEADS` → `leads`, `OUTCOME_APP_PROMOTION` or `APP_INSTALLS` → `app_installs`; another `objective` has no result here. A campaign with `messaging_conversations` but no purchases or leads is a messaging campaign: give its cost per conversation, ask what it is for, and keep its spend out of the cost per purchase or lead. So `cost_per_conversion` of a whole Meta account also carries the spend of campaigns that do not sell.
+- `facebook_ads`: `OUTCOME_SALES` → purchases (`conversions`), `OUTCOME_LEADS` → `leads`, `OUTCOME_APP_PROMOTION` or `APP_INSTALLS` → `app_installs`; another `objective` has no result here. A campaign with `messaging_conversations` but no results of its goal is a messaging campaign: give its cost per conversation, ask what it is for, and keep its spend out of the cost per purchase or lead. One with conversations and a few results, at a cost over 2 times the others', may be one too: ask before judging it, and if it is, take its spend and results out of that cost. So `cost_per_conversion` of a whole Meta account also carries the spend of campaigns that do not sell.
 - `tiktok_ads`: campaign `spend` includes GMV Max, whose clicks and conversions are empty. Take results and ratios from a call filtered `["campaign_type", "eq", "auction"]`, and show GMV Max spend apart.
 
-**Renames.** Rows are grouped by names too, so a renamed campaign, ad group or ad can give several rows of one id, also inside one period: add their sums and recompute the ratios from the sums. Where a filter or a ranking judges each row, and in calls for an earlier period, ask for ids without names. Then look the names up and take the first row of each id:
+**Renames.** Rows are grouped by names too, so a renamed campaign, ad group or ad can give several rows of one id, also inside one period: add their sums and recompute the ratios from the sums. Where a filter or a ranking judges each row, and in calls for an earlier period, ask for ids without names. Then look the names up, at most 30 ids a call, and take the first row of each id. A campaign that stopped has no rows now: look its name up in the earlier dates.
 
 ```json get_data
 {"fields": ["date", "campaign_id", "campaign_name", "spend", "account_currency"], "sources": ["facebook_ads"], "filter": ["campaign_id", "in", ["111", "222"]], "date_preset": "last_30d", "order_by": {"field": "date"}, "limit": 1000}

@@ -41,7 +41,7 @@ The user wants data in a spreadsheet, on a schedule, or asks about, runs, pauses
 
 4. Show the `preview`: spreadsheet and tab (new or existing), `columns`, `key_columns`, `schedule`, `history_days`. Say that the first run starts right after creation. Wait for a yes.
 5. Call again with the same arguments and the `confirmation_token`. Check the result with `get_destination_tasks`.
-6. An error with `details.spreadsheet` means that the new spreadsheet exists. Go on with `spreadsheet.id` set to its `id` and without `new_title`, from step 3. On `outcome_unknown`, also the answer to a token sent a second time, first check `get_destination_tasks`: the task may be there.
+6. An error with `details.spreadsheet` means that the new spreadsheet exists. Go on with `spreadsheet.id` set to its `id` and without `new_title`, from step 3. A token sent a second time answers `outcome_unknown`, or `confirmation_invalid` once it has expired: either way first check `get_destination_tasks`, the task may be there.
 
 ### Run, pause, resume
 
@@ -82,8 +82,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->

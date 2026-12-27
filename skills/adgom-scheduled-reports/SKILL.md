@@ -42,8 +42,11 @@ Period: the last 7 complete days; the usual cost is that of the 30 days before t
 Follow "What a result is" in the skill adgom-insights. For each account, currency and goal compare
 cost per result (purchases, leads or app installs) and list campaigns that spent more than the usual
 cost with 0 results, or cost over 2 times it.
-Meta: read messaging_conversations. A campaign with conversations but no purchases or leads is not
+Meta: read messaging_conversations. A campaign with conversations but no results of its goal is not
 flagged: list it apart with cost per conversation, and keep its spend out of the usual cost.
+A flagged campaign that has conversations is not called wasted: show it apart with its cost per
+conversation and ask what it is for. If it is for messages, take its spend and results out of the
+usual cost and apply the rule again. Until that is answered, show both outcomes.
 TikTok: results and costs only from a call filtered ["campaign_type","eq","auction"];
 show GMV Max spend apart and never flag it as spend without results.
 Campaigns under 1,000 impressions are too little data. If nothing matches, say so in one line.
@@ -86,8 +89,8 @@ These rules hold for every AdGom answer and change.
       Never repeat it blindly: first check `get_change_history`, `get_destination_tasks` or the place the message
       names, such as Google Drive.
     - `not_allowed`: give the user `details.url`, or ask an owner or admin (the role may be too low). One attempt only.
-    - `confirmation_invalid` (the token expired, is unknown or was for other arguments) and `confirmation_stale`:
-      nothing was changed; start again with the first call and show the new preview.
+    - `confirmation_invalid`: if that token was already sent once, first check whether the change was made.
+      Otherwise, and on `confirmation_stale`, nothing was changed: start again with the first call and show the new preview.
 
 Answer in the language of the question.
 <!-- rules:end -->
