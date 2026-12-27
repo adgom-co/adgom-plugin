@@ -87,6 +87,7 @@ const WORDS = new Set(`
   account_needs_reauth account_error backfilling small_audience conversion_definitions_differ
   click_definitions_differ
   today yesterday last_year this_month this_quarter this_year
+  auction shorts video_on_demand live_stream yt_search subscriber
   position status accounts_after max_custom_fields sync_interval_minutes max_accounts backfill_days
   max_tasks true false api_key format data json csv not_read agk_ adgom`.trim().split(/\s+/));
 

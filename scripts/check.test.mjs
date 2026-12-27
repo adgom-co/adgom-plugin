@@ -216,3 +216,30 @@ test('every skill has the rules that stop a blind change', () => {
     }
   }
 });
+
+// Each source skill and a Vietnamese phrase of its description with and without accents.
+const sources = {
+  'facebook-ads': ['quảng cáo Facebook', 'quang cao Facebook'],
+  'google-ads': ['số liệu Google Ads', 'so lieu Google Ads'],
+  'tiktok-ads': ['quảng cáo TikTok', 'quang cao TikTok'],
+  ga4: ['lượt truy cập', 'luot truy cap'],
+  'search-console': ['từ khóa tự nhiên', 'tu khoa tu nhien'],
+  'facebook-page': ['Fanpage', 'Fanpage'],
+  instagram: ['Instagram của mình', 'Instagram cua minh'],
+  'instagram-public': ['đối thủ', 'doi thu'],
+  'tiktok-organic': ['kênh TikTok', 'kenh TikTok'],
+  youtube: ['kênh YouTube', 'kenh YouTube'],
+  'google-business': ['đánh giá cửa hàng', 'danh gia cua hang'],
+};
+
+for (const [source, vi] of Object.entries(sources)) {
+  test(`adgom-${source} names its source and holds its phrases`, () => {
+    const text = read(root, `skills/adgom-${source}/SKILL.md`);
+    const id = source.replaceAll('-', '_');
+    assert.ok(text.includes('`' + id + '`'), `does not name ${id}`);
+    assert.match(text, /\bget_fields\b/);
+    assert.match(text, /^```json get_data$/m);
+    const description = /^description: (.*)$/m.exec(text)[1];
+    for (const phrase of vi) assert.ok(description.includes(phrase), `description lacks "${phrase}"`);
+  });
+}
