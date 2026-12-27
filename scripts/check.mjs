@@ -43,7 +43,9 @@ const WORDS = new Set(`
   retry_later internal_error unauthorized
   account_needs_reauth account_error backfilling small_audience conversion_definitions_differ
   click_definitions_differ
-  today yesterday last_year this_month this_quarter this_year`.trim().split(/\s+/));
+  today yesterday last_year this_month this_quarter this_year
+  position status accounts_after max_custom_fields sync_interval_minutes max_accounts backfill_days
+  max_tasks true false api_key format data json csv not_read agk_ adgom`.trim().split(/\s+/));
 
 const DATE_PRESET = /^(last_(\d+|n)(d|dt|w|m)|this_(month|quarter|year)t?)$/i;
 const TOOL_LIKE = /\b(?:get|show|create|run|pause|resume|select|deselect|preview|delete|update|list|set|add|remove|enable|disable)_[a-z0-9_]+/g;
@@ -153,7 +155,8 @@ function checkTexts(root, files, report) {
     return fields.has(id) || id.startsWith('cf_');
   };
   const isWord = (w) => TOOLS.has(w) || WORDS.has(w) || sources.has(w) || DATE_PRESET.test(w) || isField(w)
-    || w === 'details.url' || w === 'details.retry_after_seconds';
+    // A key of an answer, such as details.reason.
+    || (w.includes('.') && w.split('.').every((part) => WORDS.has(part)));
 
   for (const path of files.filter((f) => /^(skills|commands|agents|shared)\/.*\.md$/.test(f))) {
     const text = readFileSync(join(root, path), 'utf8');

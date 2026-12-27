@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { build } from './build.mjs';
 import { check } from './check.mjs';
-import { fixture, read, readJSON, skill, write } from './testutil.mjs';
+import { fixture, read, readJSON, root, skill, write } from './testutil.mjs';
 
 // A built package with one good skill.
 function pkg(t, body = 'Call `get_data` with `spend`.') {
@@ -91,4 +91,49 @@ test('fails for a symlink, an executable or a large file', (t) => {
   dir = pkg(t);
   write(dir, 'big.txt', 'x'.repeat(256 * 1024));
   fails(dir, /big\.txt.*256 KiB/);
+});
+
+// Each core skill, the tools it must name, and a Vietnamese phrase of its
+// description with and without accents.
+const core = {
+  'adgom-get-started': { tools: ['get_sources', 'get_accounts', 'get_connect_url', 'get_data'], vi: ['bắt đầu', 'bat dau'] },
+  'adgom-insights': { tools: ['get_fields', 'get_data', 'order_by', 'show_report'], vi: ['chiến dịch', 'chien dich'] },
+  'adgom-connect': { tools: ['get_connect_url', 'select_accounts', 'deselect_accounts'], vi: ['kết nối', 'ket noi'] },
+  'adgom-custom-fields': { tools: ['preview_custom_field', 'create_custom_field'], vi: ['trường tùy chỉnh', 'truong tuy chinh'] },
+  'adgom-export': {
+    tools: ['get_destinations', 'create_destination_task', 'run_destination_task', 'pause_destination_task', 'resume_destination_task'],
+    vi: ['xuất dữ liệu', 'xuat du lieu'],
+  },
+  'adgom-data-in-code': { tools: ['get_data'], vi: ['lấy dữ liệu', 'lay du lieu'] },
+};
+
+test('the package passes its own check', () => {
+  assert.deepEqual(check(root), []);
+});
+
+for (const [name, want] of Object.entries(core)) {
+  test(`${name} has its sections, tools and phrases`, () => {
+    const text = read(root, `skills/${name}/SKILL.md`);
+    const sections = ['## When to use', '## Steps', '## Answer', '## Limits', name === 'adgom-insights' ? '## Rules' : '<!-- rules:start -->'];
+    for (const section of sections) assert.ok(text.includes(`\n${section}\n`), `lacks ${section}`);
+    for (const tool of want.tools) assert.match(text, new RegExp(`\\b${tool}\\b`));
+    const description = /^description: (.*)$/m.exec(text)[1];
+    for (const phrase of want.vi) assert.ok(description.includes(phrase), `description lacks "${phrase}"`);
+  });
+}
+
+test('adgom-data-in-code keeps the API key in an environment variable', () => {
+  const text = read(root, 'skills/adgom-data-in-code/SKILL.md');
+  assert.match(text, /environment variable/);
+  assert.match(text, /never in the chat or the repository/i);
+  assert.match(text, /ADGOM_API_KEY/);
+});
+
+test('every skill has the rules that stop a blind change', () => {
+  for (const name of Object.keys(core)) {
+    const text = read(root, `skills/${name}/SKILL.md`);
+    for (const code of ['outcome_unknown', 'not_allowed', 'confirmation_invalid', 'confirmation_stale']) {
+      assert.ok(text.includes(code), `${name} lacks ${code}`);
+    }
+  }
 });
