@@ -1,0 +1,17 @@
+{
+  "name": "adgom",
+  "owner": {
+    "name": "AdGom"
+  },
+  "metadata": {
+    "description": "Ask about your advertising, social and web analytics data in AdGom: campaign reports, connected accounts, custom fields and scheduled exports.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "adgom",
+      "source": "./",
+      "description": "Ask about your advertising, social and web analytics data in AdGom: campaign reports, connected accounts, custom fields and scheduled exports."
+    }
+  ]
+}

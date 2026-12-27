@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "adgom",
+  "version": "0.1.0",
+  "description": "Ask about your advertising, social and web analytics data in AdGom: campaign reports, connected accounts, custom fields and scheduled exports.",
+  "author": {
+    "name": "AdGom",
+    "url": "https://adgom.co/"
+  },
+  "homepage": "https://adgom.co/",
+  "repository": "https://github.com/adgom-co/adgom-plugin",
+  "license": "MIT",
+  "keywords": [
+    "marketing",
+    "advertising",
+    "analytics",
+    "reporting",
+    "mcp"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "adgom-plugin",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "npm run check && npm run build && node --test scripts/*.test.mjs"
+  }
+}

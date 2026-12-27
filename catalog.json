@@ -1,0 +1,2374 @@
+{
+  "sources": [
+    {
+      "id": "facebook_ads",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "adset_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "adset_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "app_campaign_spend",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "app_installs",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "bid_strategy",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_remaining",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "campaign_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "conversion_value",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "conversions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "cost_per_app_install",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cost_per_conversion",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpc",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpm",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "ctr",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "daily_budget",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "effective_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "frequency",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "landing_page_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "leads",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "lifetime_budget",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "link_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "messaging_conversations",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "objective",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "optimization_goal",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "roas",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "spend",
+          "kind": "metric",
+          "type": "CURRENCY"
+        }
+      ]
+    },
+    {
+      "id": "facebook_page",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "contact_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "engagements",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "lost_followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "new_followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_avg_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_interactions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_published_at",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_text",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_video_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "profile_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "reactions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "ga4",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "active_users",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "country",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "device_category",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ecommerce_purchases",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "engaged_sessions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "engagement_rate",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "event_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "event_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "key_events",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "landing_page",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "new_users",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "page_path",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "purchase_revenue",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "screen_page_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "session_campaign_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "session_default_channel_group",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "session_medium",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "session_source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "sessions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "total_users",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "google_ads",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_group_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_group_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_group_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "advertising_channel_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "all_conversion_value",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "all_conversions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "app_campaign_spend",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "app_installs",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "bidding_strategy_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_amount",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "budget_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_period",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_shared",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "budget_total_amount",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "campaign_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "conversion_action_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "conversion_action_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "conversion_rate",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "conversion_value",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "conversions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "cost_per_app_install",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cost_per_conversion",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpc",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpm",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "ctr",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "impressions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "interactions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "keyword_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "keyword_match_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "keyword_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "keyword_text",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "quality_score",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "roas",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "search_budget_lost_impression_share",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "search_impression_share",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "search_rank_lost_impression_share",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "search_term",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "search_term_match_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "search_term_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "spend",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "view_through_conversions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "google_business",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_number",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_permission_level",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_role",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_verification_state",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_vetted_state",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "business_bookings",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "business_food_menu_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "business_food_orders",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "call_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "direction_requests",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "google_account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "impressions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions_desktop_maps",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions_desktop_search",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions_mobile_maps",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions_mobile_search",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "location_additional_categories",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_additional_phones",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_address_administrative_area",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_address_language_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_address_lines",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_address_locality",
+          "kind": "dimension",
+          "type": "CITY"
+        },
+        {
+          "id": "location_address_organization",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_address_postal_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_address_recipients",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_address_region_code",
+          "kind": "dimension",
+          "type": "COUNTRY"
+        },
+        {
+          "id": "location_address_sorting_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_address_sublocality",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_adwords_ad_phone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_attributes",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_label_1",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_10",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_2",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_3",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_4",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_5",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_6",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_7",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_8",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_label_9",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_labels",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_language_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_latitude",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_longitude",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_metadata_can_delete",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_can_have_food_menus",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_can_modify_service_list",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_can_operate_health_data",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_can_operate_lodging",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_duplicate_location",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_metadata_has_google_updated",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_has_pending_edits",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_has_voice_of_merchant",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_metadata_maps_uri",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_metadata_new_review_uri",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_metadata_place_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_more_hours",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_open_info_can_reopen",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "location_open_info_opening_date_day",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_open_info_opening_date_month",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_open_info_opening_date_year",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_open_info_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_primary_category_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_primary_category_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_primary_phone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_profile_description",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_regular_hours_periods",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_service_area",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_service_items",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_special_hours_periods",
+          "kind": "dimension",
+          "type": "OBJECT"
+        },
+        {
+          "id": "location_store_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_title",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "location_website_uri",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "media_category",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "media_create_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "media_format",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "media_google_url",
+          "kind": "dimension",
+          "type": "IMAGE_URL"
+        },
+        {
+          "id": "media_height_pixels",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "media_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "media_thumbnail_url",
+          "kind": "dimension",
+          "type": "IMAGE_URL"
+        },
+        {
+          "id": "media_width_pixels",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "messaging_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "parent_account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_create_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_cta_action_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_cta_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_language_code",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_media_format",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_media_google_url",
+          "kind": "dimension",
+          "type": "IMAGE_URL"
+        },
+        {
+          "id": "post_media_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_scheduled_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_search_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_state",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_summary",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_topic_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_update_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "review_average_rating",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_average_rating_total",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_comment",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_create_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "review_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_media_urls",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_rated_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_rating_sum",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_reply_comment",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_reply_update_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "review_reviewer",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_reviewer_profile_photo",
+          "kind": "dimension",
+          "type": "IMAGE_URL"
+        },
+        {
+          "id": "review_star_rating",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "review_total_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "review_update_time",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "search_keyword",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "search_keyword_threshold",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "search_keyword_value",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "website_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "instagram",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "accounts_engaged",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "contact_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "engagements",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "new_followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_avg_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_follows",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_interactions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_profile_visits",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_published_at",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_reposts",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_saves",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_skip_rate",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "post_text",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "profile_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "replies",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "reposts",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "saves",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "viewers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "website_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "instagram_public",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_published_at",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "posts_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "id": "search_console",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "country",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ctr",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "device_category",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "impressions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "page",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "position",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "position_sum",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "query",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        }
+      ]
+    },
+    {
+      "id": "tiktok_ads",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_group_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_group_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "ad_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "app_installs",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "campaign_automation_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "campaign_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "conversion_value",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "conversions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "cost_per_conversion",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpc",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "cpm",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "ctr",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "frequency",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "gmv_max_cost",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "gmv_max_net_cost",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "gmv_max_orders",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "gmv_max_revenue",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "gmv_max_roi",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "impressions",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "landing_page_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "leads",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "live_follows",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "live_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "messaging_conversations",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "objective",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "roas",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "shop_purchases",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "spend",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "store_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "store_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_2s",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_6s",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_p100",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_p25",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_p50",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_views_p75",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "website_purchase_value",
+          "kind": "metric",
+          "type": "CURRENCY"
+        },
+        {
+          "id": "website_purchases",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "tiktok_organic",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "contact_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "engagements",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "lost_followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "new_followers",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_avg_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_follows",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_full_watch_rate",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "post_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_is_ad",
+          "kind": "dimension",
+          "type": "BOOLEAN"
+        },
+        {
+          "id": "post_likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_profile_visits",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_published_at",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "post_reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_saves",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_text",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "post_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "post_watch_time_ms",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "profile_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "reach",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "website_clicks",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "fields": [
+        {
+          "id": "account_currency",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_name",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "account_timezone",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "average_view_duration",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "average_view_percentage",
+          "kind": "metric",
+          "type": "PERCENT"
+        },
+        {
+          "id": "channel_video_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "channel_view_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "comments",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "creator_content_type",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "date",
+          "kind": "dimension",
+          "type": "DATE"
+        },
+        {
+          "id": "engaged_views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "estimated_minutes_watched",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "likes",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "shares",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "subscriber_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "subscribers_gained",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "subscribers_lost",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "traffic_source",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_comment_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_duration_seconds",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_id",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_like_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "video_privacy_status",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_published_at",
+          "kind": "dimension",
+          "type": "TIMESTAMP"
+        },
+        {
+          "id": "video_title",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_url",
+          "kind": "dimension",
+          "type": "TEXT"
+        },
+        {
+          "id": "video_view_count",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "videos_added_to_playlists",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "videos_removed_from_playlists",
+          "kind": "metric",
+          "type": "NUMERIC"
+        },
+        {
+          "id": "views",
+          "kind": "metric",
+          "type": "NUMERIC"
+        }
+      ]
+    }
+  ]
+}

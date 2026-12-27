@@ -1,0 +1,21 @@
+{
+  "name": "adgom",
+  "displayName": "AdGom",
+  "version": "0.1.0",
+  "description": "Ask about your advertising, social and web analytics data in AdGom: campaign reports, connected accounts, custom fields and scheduled exports.",
+  "author": {
+    "name": "AdGom"
+  },
+  "homepage": "https://adgom.co/",
+  "repository": "https://github.com/adgom-co/adgom-plugin",
+  "license": "MIT",
+  "keywords": [
+    "marketing",
+    "advertising",
+    "analytics",
+    "reporting",
+    "mcp"
+  ],
+  "logo": "assets/icon.png",
+  "mcpServers": "./.cursor-plugin/mcp.json"
+}
