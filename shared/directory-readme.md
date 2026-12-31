@@ -9,7 +9,7 @@ It is instructions and one connection setting: no key, no hook and no program.
 - Answers questions about ads, GA4, search and social numbers, per platform, account and currency.
 - Runs ready-made workflows: campaign and client reports, wasted spend, search terms, pacing, account review and more.
 - With your permission, makes a few changes inside AdGom: custom fields, export tasks to Google Sheets and which accounts sync.
-- Where AdGom has it turned on for your workspace and you allow it, changes Google Ads and Meta Ads after showing you what will change: pause and enable, budgets, and on Google also target CPA, target ROAS and negative keywords.
+- Where AdGom has it turned on for your workspace and you allow it, changes Google Ads and Meta Ads after showing you what will change: pause and enable, budgets, and on Google also target CPA, target ROAS and negative keywords. A pause on its own runs at once, without that step.
 
 It holds 34 skills, commands that point at them, and three agents that only read.
 

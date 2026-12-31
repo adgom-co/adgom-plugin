@@ -9,7 +9,7 @@ It works with Claude, Codex and ChatGPT, GitHub Copilot CLI, Cursor and Gemini C
 - Answers questions about ads, GA4, search and social numbers, per platform, account and currency.
 - Runs ready-made workflows: campaign and client reports, wasted spend, search terms, pacing, account review and more.
 - With your permission, makes a few changes inside AdGom: custom fields, export tasks to Google Sheets and which accounts sync.
-- Where AdGom has it turned on for your workspace and you allow it, changes Google Ads and Meta Ads after showing you what will change: pause and enable, budgets, and on Google also target CPA, target ROAS and negative keywords.
+- Where AdGom has it turned on for your workspace and you allow it, changes Google Ads and Meta Ads after showing you what will change: pause and enable, budgets, and on Google also target CPA, target ROAS and negative keywords. A pause on its own runs at once, without that step.
 
 It holds 34 skills. In Claude Code it also adds commands, such as `/adgom:setup`, `/adgom:sources` and `/adgom:campaign-report`, and three agents that only read: `marketing-analyst`, `portfolio-analyst` and `social-media-analyst`. The descriptions of the skills and agents cost about 2,700 tokens of context in a Claude Code session (as `claude plugin details` estimates it).
 

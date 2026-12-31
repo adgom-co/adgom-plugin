@@ -106,7 +106,7 @@ const WORDS = new Set(`
   changes account action amount apply_to_shared_budget target context also_affects usable
   unchanged failed unknown not_started partial change_too_large currency_mismatch
   write_permission_missing budget_shared budget_on_other_level before
-  actions_not_available campaign_budget change`.trim().split(/\s+/)
+  actions_not_available campaign_budget change started`.trim().split(/\s+/)
   .concat(Object.values(ACTIONS).flatMap((actions) => Object.keys(actions))));
 
 // As written in prose, where N stands for a number.

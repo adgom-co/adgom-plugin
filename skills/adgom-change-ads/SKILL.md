@@ -43,7 +43,9 @@ Nothing else: no bids, no new keywords that are not negative, nothing created or
 
 **Undo:** call `get_action_history`, take the value before of that change, and ask for it in a new `execute_action`. It is previewed like any change, with one exception. If the live value is no longer what that change set, say so first.
 
-- A Google budget entry has the target type `campaign_budget`: its `id` is the budget's, never a `campaign_id`, and its name may be the budget's. Find the campaign with `get_data`, filtered on `budget_id` (`get_fields` lists it). Several campaigns share it: any one of them, with `apply_to_shared_budget` after the person agrees. None found: ask.
+- A Google budget entry has the target type `campaign_budget`: its `id` is the budget's, never a `campaign_id`, and its name may be the budget's. Find the campaign with `get_data`, filtered on `budget_id` (`get_fields` lists it). Several campaigns share it: any one of them, with `apply_to_shared_budget` after the person agrees. None found: ask. In the new preview the target `id` must be the `id` of the history entry: when it differs, the campaign has moved to another budget since then; say so and do not confirm.
+- The entry of a Google ad has the `id` `<ad_group_id>~<ad_id>`: split it into the two parameters.
+- A change with the status `started` is like `unknown`: it may have been made, so the person looks on the platform before anything is undone.
 - Undoing an enable is a pause, which runs at once with no preview: when more than one entry could be meant, ask which first.
 - Added negative keywords, and a value before that is `null`, cannot be undone here: say so and give the steps on the platform.
 

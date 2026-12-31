@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- New skill `adgom-change-ads`: changes to Google Ads and Meta Ads through `execute_action`, after a preview and a yes.
-- The report skills say what can be changed now, and offer it where the tool is there.
+- New skill `adgom-change-ads`: changes to Google Ads and Meta Ads through `execute_action`, after a preview and a yes; pauses alone run at once.
+- The report skills say what can be changed now, and offer it where `list_actions` shows that the change can be made.
 
 ## 0.1.0
 
