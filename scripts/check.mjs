@@ -105,7 +105,8 @@ const WORDS = new Set(`
   max_tasks true false api_key format data json csv not_read agk_ adgom
   changes account action amount apply_to_shared_budget target context also_affects usable
   unchanged failed unknown not_started partial change_too_large currency_mismatch
-  write_permission_missing budget_shared budget_on_other_level before`.trim().split(/\s+/)
+  write_permission_missing budget_shared budget_on_other_level before
+  actions_not_available campaign_budget change`.trim().split(/\s+/)
   .concat(Object.values(ACTIONS).flatMap((actions) => Object.keys(actions))));
 
 // As written in prose, where N stands for a number.
@@ -191,6 +192,17 @@ function checkSkills(root, required, report) {
     }
     if (!text.includes(RULES_START) || text.indexOf(RULES_END) < text.indexOf(RULES_START)) {
       report(path, 'lacks the markers of the rules block');
+    }
+  }
+}
+
+// The READMEs say how many skills there are.
+function checkSkillCount(root, report) {
+  const count = skillNames(root).length;
+  for (const path of ['README.md', 'shared/directory-readme.md']) {
+    if (!existsSync(join(root, path))) continue;
+    for (const [said, number] of readFileSync(join(root, path), 'utf8').matchAll(/\b(\d+) skills\b/g)) {
+      if (Number(number) !== count) report(path, `says ${said}, there are ${count}`);
     }
   }
 }
@@ -518,6 +530,8 @@ export function check(root, required = []) {
   const files = walk(root);
   checkFiles(root, files, report);
   checkSkills(root, required, report);
+  // Only the whole package: a test builds one of a few skills beside the READMEs.
+  if (required.length) checkSkillCount(root, report);
   checkPointers(root, report);
   checkTexts(root, files, report);
   return problems;

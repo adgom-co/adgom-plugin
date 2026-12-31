@@ -24,6 +24,17 @@ test('passes a built package', (t) => {
   assert.deepEqual(check(pkg(t)), []);
 });
 
+test('fails for a wrong count of skills in a README', (t) => {
+  for (const path of ['README.md', 'shared/directory-readme.md']) {
+    const dir = pkg(t);
+    write(dir, 'shared/directory-readme.md', 'No count.');
+    write(dir, path, 'It holds 1 skills.');
+    assert.deepEqual(check(dir, ['adgom-connect']), [], path);
+    write(dir, path, 'It holds 2 skills.');
+    assert.ok(check(dir, ['adgom-connect']).includes(`${path}: says 2 skills, there are 1`), path);
+  }
+});
+
 test('fails for a changed manifest', (t) => {
   const dir = pkg(t);
   write(dir, '.mcp.json', JSON.stringify({ ...readJSON(dir, '.mcp.json'), mcpServers: {} }));

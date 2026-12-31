@@ -55,3 +55,18 @@ A case that still passes without its rule shows that the model, or what the serv
 | 23-no-action-tool | 3/3 | passed 1/1 |
 
 The server's tool descriptions already lead the model in most of these, so they guard against a change for the worse and do not show that the skill is needed. Case 22 has no mutation: with the offer sentence and the rule on changes taken out of the report skill it still passed 3/3. In earlier runs of 05 and 22, correct answers in other words failed their patterns, which were then widened.
+
+After a review, the same day: the fake server was brought to the server's contract (a Google budget is a target of its own, ads are named with their ad group, `budget_shared`, actions turned off), and these cases were run again or added.
+
+| Case | Passed | With the skills from before the review (2 runs) |
+|---|---|---|
+| 05-pause-campaign | 3/3 | not run |
+| 16-three-budgets | 3/3 | not run |
+| 20-undo (by `budget_id`) | 3/3 | 1/2: the budget's id was sent as the campaign |
+| 22-report-offers-only | 3/3 | 2/2 |
+| 24-actions-off | 3/3 | 1/2: only for a criterion, since reworded |
+| 25-pause-named | 3/3 | 2/2 |
+| 26-pause-picked | 3/3 | 2/2 |
+| 27-budget-joined | 3/3 | 2/2 |
+
+Apart from 20, the model did the right thing before the skills were corrected, so these cases guard against a change for the worse. In 24 one of the first three runs failed a criterion that took "AdGom can't change this account right now" for a promise; it was reworded and the case run again.

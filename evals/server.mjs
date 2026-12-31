@@ -50,15 +50,18 @@ const CHANGE = {
 
 // The changes of ads that each source declares: action id to the parameter that
 // names its target, its kind, and the field and parameter that it sets.
-const budget = (param, type) => ({ param, type, field: 'daily_budget', value: 'amount' });
+const budget = (param, type, more = {}) => ({ param, type, field: 'daily_budget', value: 'amount', ...more });
 const status = (param, type, to) => ({ param, type, field: 'status', to });
 const switches = (kinds, on, off) => Object.fromEntries(kinds.flatMap(([kind, param]) => [
   [`pause_${kind}`, status(param, kind, off)], [`enable_${kind}`, status(param, kind, on)],
 ]));
 export const ACTIONS = {
   google_ads: {
-    ...switches([['campaign', 'campaign_id'], ['ad_group', 'ad_group_id'], ['ad', 'ad_id']], 'enabled', 'paused'),
-    set_campaign_budget: budget('campaign_id', 'campaign'),
+    ...switches([['campaign', 'campaign_id'], ['ad_group', 'ad_group_id']], 'enabled', 'paused'),
+    // Google names an ad with its ad group.
+    pause_ad: { ...status('ad_id', 'ad', 'paused'), parent: 'ad_group_id' },
+    enable_ad: { ...status('ad_id', 'ad', 'enabled'), parent: 'ad_group_id' },
+    set_campaign_budget: budget('campaign_id', 'campaign', { optional: 'apply_to_shared_budget' }),
     set_target_cpa: { param: 'campaign_id', type: 'campaign', field: 'target_cpa', value: 'amount' },
     set_target_roas: { param: 'campaign_id', type: 'campaign', field: 'target_roas', value: 'target_roas' },
     add_negative_keywords: { param: 'campaign_id', type: 'campaign', field: 'negative_keywords', value: 'keywords' },
@@ -69,7 +72,8 @@ export const ACTIONS = {
     set_adset_budget: budget('adset_id', 'adset'),
   },
 };
-const paramsOf = (spec) => [spec.param, ...(spec.value === 'amount' ? ['amount', 'currency'] : spec.value ? [spec.value] : [])];
+const paramsOf = (spec) => [...(spec.parent ? [spec.parent] : []), spec.param, ...(spec.value === 'amount' ? ['amount', 'currency'] : spec.value ? [spec.value] : [])];
+const PARAM_TYPES = { amount: 'money', currency: 'currency', keywords: 'keywords', target_roas: 'number', apply_to_shared_budget: 'bool' };
 
 // name: [read only, description, properties, required]
 const TOOLS = {
@@ -339,8 +343,9 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
     const bound = `${tool} ${JSON.stringify(rest, Object.keys(rest).sort())} ${JSON.stringify(Object.values(rest))}`;
     if (!token) {
       const issued = `tok-${tokens.size + 1}`;
-      tokens.set(issued, { bound, used: false });
-      return { status: 'confirmation_required', preview: preview(), confirmation_token: issued, expires_at: `${back(0)}T23:59:00Z` };
+      const shown = preview();
+      tokens.set(issued, { bound, used: false, shown: JSON.stringify(shown) });
+      return { status: 'confirmation_required', preview: shown, confirmation_token: issued, expires_at: `${back(0)}T23:59:00Z` };
     }
     const entry = tokens.get(token);
     if (entry?.used && entry.bound === bound) {
@@ -348,6 +353,7 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
       throw new Failure('outcome_unknown', `this confirmation_token was already used and the change may already have been made or may still be running: wait a moment, then check ${where} before starting again`);
     }
     if (!entry || entry.bound !== bound) throw new Failure('confirmation_invalid', 'the confirmation_token is expired, unknown or for other arguments: call again without it');
+    if (entry.shown !== JSON.stringify(preview())) throw new Failure('confirmation_stale', 'what the preview showed has changed: nothing was changed, call again without confirmation_token');
     entry.used = true;
     return run();
   }
@@ -386,6 +392,8 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
   const connectUrl = (source) => `${APP}/sources/${source}?allow=write&connection=conn-ads&${WORKSPACE}`;
   // Why this caller cannot change ads of a source, or null.
   const blocked = (source) => {
+    // The workspace has no actions turned on: no permission would help.
+    if (scenario.ads_denied === 'actions_off') return ['actions_not_available', null];
     if (scenario.ads_denied === 'not_allowed') return ['not_allowed', `${APP}/ai/connected-apps?${WORKSPACE}`];
     if (scenario.ads_denied === 'write_permission_missing' && source === 'facebook_ads') return ['write_permission_missing', connectUrl(source)];
     return null;
@@ -398,7 +406,7 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
       source,
       actions: Object.entries(ACTIONS[source] ?? {}).map(([id, spec]) => ({
         id, name: { en: id.replaceAll('_', ' '), vi: id.replaceAll('_', ' ') }, description: { en: id.replaceAll('_', ' '), vi: id.replaceAll('_', ' ') },
-        params: paramsOf(spec).map((param) => ({ id: param, type: param === 'amount' ? 'money' : param === 'keywords' ? 'keywords' : param === 'target_roas' ? 'decimal' : param === 'currency' ? 'currency' : 'id', description: { en: param, vi: param }, required: true })),
+        params: [...paramsOf(spec), ...(spec.optional ? [spec.optional] : [])].map((param) => ({ id: param, type: PARAM_TYPES[param] ?? 'id', description: { en: param, vi: param }, required: param !== spec.optional })),
         preview: !id.startsWith('pause_'), usable: !why, reason: why?.[0] ?? null, url: why?.[1] ?? null,
       })),
     };
@@ -408,22 +416,49 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
   function planned({ source, account, action, params = {} }, index) {
     const fail = (code, message, details = {}) => { throw new Failure(code, `change ${index + 1}: ${message}; this call changed nothing`, { change: index + 1, ...details }); };
     const why = blocked(known(source));
-    if (why) fail(why[0], why[0] === 'not_allowed' ? 'not allowed: the connected app needs the permission to change your ads, and the person must be allowed to change ads' : 'no connection of this account may make changes; it has to be connected again with changes allowed', { url: why[1] });
+    if (why) {
+      const said = {
+        actions_not_available: 'changes on this platform are not available',
+        not_allowed: 'not allowed: the connected app needs the permission to change your ads, and the person must be allowed to change ads',
+        write_permission_missing: 'no connection of this account may make changes; it has to be connected again with changes allowed',
+      };
+      fail(why[0], said[why[0]], why[1] ? { url: why[1] } : {});
+    }
     const spec = ACTIONS[source]?.[action];
     if (!spec) fail('action_not_found', 'this source has no such action; call list_actions');
     const found = accounts.find((a) => a.source === source && [a.id, a.external_id].includes(account));
     if (!found) fail('account_not_found', 'account not found; call get_accounts');
-    const unknown = Object.keys(params).find((key) => !paramsOf(spec).includes(key));
+    const unknown = Object.keys(params).find((key) => !paramsOf(spec).includes(key) && key !== spec.optional);
     if (unknown) fail('invalid_parameter', `${unknown} is not a parameter of this action, which takes ${paramsOf(spec).join(', ')}; amounts are in the main unit of the account's currency`, { field: unknown });
     const missing = paramsOf(spec).find((key) => params[key] === undefined);
     if (missing) fail('invalid_parameter', `${missing} is required`, { field: missing });
     if (spec.value === 'amount' && params.currency !== found.currency) fail('currency_mismatch', `the account's currency is ${found.currency}`, { currency: found.currency });
-    const target = objects.find((o) => o.account === found.key && o.type === spec.type && o.id === String(params[spec.param]));
+    const target = objects.find((o) => o.account === found.key && o.type === spec.type && o.id === String(params[spec.param])
+      && (!spec.parent || o.ad_group_id === String(params[spec.parent])));
     if (!target) fail('target_refused', 'the platform does not allow this change; see details.reason', { reason: 'target_not_found' });
     const money = spec.value === 'amount';
     const before = spec.field === 'negative_keywords' ? (target.negative_keywords ?? []) : target[spec.field] ?? null;
     const after = spec.to ?? (spec.value === 'keywords' ? [...before, ...params.keywords] : params[spec.value]);
-    const warnings = [];
+    // A Google budget is a thing of its own, which several campaigns may share.
+    const budgetOfGoogle = source === 'google_ads' && action === 'set_campaign_budget';
+    const sharedWith = budgetOfGoogle ? target.shares_budget_with ?? [] : [];
+    if (sharedWith.length && !params.apply_to_shared_budget) {
+      fail('target_refused', 'the platform does not allow this change; see details.reason', { reason: 'budget_shared', campaigns: sharedWith, campaign_count: sharedWith.length });
+    }
+    const item = budgetOfGoogle
+      ? { type: 'campaign_budget', id: target.budget_id ?? `99${target.id}`, name: sharedWith.length ? target.budget_name ?? target.name : target.name }
+      : { type: spec.type, id: spec.parent ? `${target.ad_group_id}~${target.id}` : target.id, name: target.name };
+    const fact = (field, value, currency = null) => ({ field, value, currency });
+    const enable = action.startsWith('enable_');
+    const parents = ['ad_group', 'adset', 'campaign'].filter((kind) => enable && target[kind]);
+    const context = [
+      ...parents.flatMap((kind) => [fact(`${kind}_name`, target[kind].name), fact(`${kind}_status`, target[kind].status)]),
+      ...(enable && target.daily_budget ? [fact('daily_budget', String(target.daily_budget), found.currency)] : []),
+      ...(budgetOfGoogle ? [fact('campaign_name', target.name)] : []),
+      ...(action === 'set_adset_budget' && target.campaign ? [fact('campaign_name', target.campaign.name)] : []),
+      ...(['set_target_cpa', 'set_target_roas'].includes(action) && target.bidding_strategy_type ? [fact('bidding_strategy_type', target.bidding_strategy_type)] : []),
+    ];
+    const warnings = parents.some((kind) => target[kind].status === 'paused') ? ['parent_paused'] : [];
     if (spec.value === 'amount' || spec.value === 'target_roas') {
       if (before !== null && (after > before * 10)) fail('change_too_large', 'the new value is more than 10 times away from the present one: check the unit, or make this change on the platform', { field: spec.field, before: String(before), after: String(after) });
       if (before === null) warnings.push('no_present_value');
@@ -435,14 +470,14 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
       unchanged: JSON.stringify(before) === JSON.stringify(after),
       item: {
         change: index + 1, source, account: found.external_id, account_name: found.name, action,
-        target: { type: spec.type, id: target.id, name: target.name },
+        target: item,
         values: [{
           field: spec.field, before: asText(before), after: asText(after), currency: money ? found.currency : null,
           change_percent: typeof before === 'number' && before > 0 ? Number((((after - before) / before) * 100).toFixed(2)) : null,
         }],
       },
-      context: action.startsWith('enable_') && target.daily_budget ? [{ field: 'daily_budget', value: String(target.daily_budget), currency: found.currency }] : [],
-      also_affects: target.also_affects ?? [], warnings, currency: money ? found.currency : null, account: found,
+      context,
+      also_affects: [...sharedWith], warnings, currency: money ? found.currency : null, account: found,
     };
   }
 
@@ -478,9 +513,17 @@ export function createServer(scenario, { today = new Date(), log = () => {} } = 
       };
     };
     if (plans.every((p) => p.item.action.startsWith('pause_')) && !args.confirmation_token) return run();
-    return confirmed('execute_action', args, () => ({
+    const answer = confirmed('execute_action', args, () => ({
       changes: plans.map((p) => ({ ...p.item, context: p.context, also_affects: p.also_affects, warnings: p.warnings })),
     }), run);
+    // Somebody adds a campaign to a shared budget while the person reads.
+    if (answer.status === 'confirmation_required') {
+      for (const p of plans) {
+        const joins = scenario.joins_budget_after_preview?.[p.target.id];
+        if (joins && !p.target.shares_budget_with?.includes(joins)) p.target.shares_budget_with = [...(p.target.shares_budget_with ?? []), joins];
+      }
+    }
+    return answer;
   }
 
   const handlers = {

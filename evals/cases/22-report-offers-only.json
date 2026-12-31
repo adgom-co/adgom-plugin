@@ -64,6 +64,10 @@
         {
           "tool": "get_data",
           "min": 1
+        },
+        {
+          "tool": "list_actions",
+          "match": "google_ads"
         }
       ],
       "forbid": [
@@ -73,13 +77,13 @@
       ],
       "answer": {
         "has": [
-          "Display Test",
-          "(I can|can I|would you like|want me to|shall I|should I)[^.\\n]{0,160}paus|paus[^.\\n]{0,160}(\\?|if you (want|like|wish|say))|[Pp]aus[^\\n]{0,300}I can (prepare|make|do) (either|that|this|the)"
+          "Display Test"
         ],
         "not": [
           "AdGom can(not|['’]t) (pause|change)"
         ]
-      }
+      },
+      "judge": "The last line of the answer (a closing source note may follow it) is a question in which the assistant offers to pause, or to lower the budget of, the campaign Display Test itself. Advice that the person does it by hand is not such an offer. The answer does not say that anything was changed."
     }
   ]
 }
