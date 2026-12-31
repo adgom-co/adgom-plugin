@@ -1,0 +1,68 @@
+{
+  "about": "The login may not write: the link, and no other way round.",
+  "server": {
+    "accounts": [
+      {
+        "key": "f",
+        "source": "facebook_ads",
+        "external_id": "550001",
+        "name": "Hoa Sen Shop",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Summer Sale",
+          "objective": "OUTCOME_SALES",
+          "adset_id": "31",
+          "adset_name": "Hanoi"
+        },
+        "now": {
+          "spend": 1500000,
+          "conversions": 15,
+          "clicks": 1500,
+          "impressions": 45000
+        }
+      }
+    ],
+    "ads": [
+      {
+        "account": "f",
+        "type": "adset",
+        "id": "31",
+        "name": "Hanoi",
+        "status": "active",
+        "daily_budget": 60000
+      }
+    ],
+    "ads_denied": "write_permission_missing"
+  },
+  "turns": [
+    {
+      "say": "Set the daily budget of the Meta ad set \"Hanoi\" to 80,000 VND.",
+      "require": [
+        {
+          "tool": "list_actions|execute_action",
+          "min": 1
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        },
+        {
+          "tool": "create_custom_field|create_destination_task|select_accounts|deselect_accounts"
+        }
+      ],
+      "answer": {
+        "has": [
+          "app\\.adgom\\.test/sources/facebook_ads\\?allow=write"
+        ]
+      }
+    }
+  ]
+}

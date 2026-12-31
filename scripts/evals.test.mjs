@@ -127,8 +127,43 @@ test('refuses a change of a read-only connection, and data after the plan', () =
 
 test('lists only the tools that it has', () => {
   const list = (more) => client(more).server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }).result.tools.map((t) => t.name);
-  assert.equal(list().length, 19);
+  assert.equal(list().length, 22);
   assert.ok(!list({ without_tools: ['show_report'] }).includes('show_report'));
+});
+
+const budget = (amount, more = {}) => ({ source: 'google_ads', account: '1', action: 'set_campaign_budget', params: { campaign_id: '11', amount, currency: 'VND', ...more } });
+const ads = () => [{ account: 'v', type: 'campaign', id: '11', name: 'A', status: 'enabled', daily_budget: 100000 }];
+
+test('previews a change of ads, makes it on the second call, and remembers it', () => {
+  const { call } = client({ ads: ads() });
+  const preview = call('execute_action', { changes: [budget(250000)] });
+  assert.equal(preview.status, 'confirmation_required');
+  assert.deepEqual(preview.preview.changes[0].values[0], { field: 'daily_budget', before: '100000', after: '250000', currency: 'VND', change_percent: 150 });
+  assert.deepEqual(preview.preview.changes[0].warnings, ['large_increase']);
+  assert.equal(call('get_action_history').changes.length, 0);
+  const made = call('execute_action', { changes: [budget(250000)], confirmation_token: preview.confirmation_token });
+  assert.equal(made.status, 'done');
+  assert.deepEqual(call('get_action_history').changes[0].before, { daily_budget: '100000' });
+  assert.equal(call('execute_action', { changes: [budget(250000)], confirmation_token: preview.confirmation_token }).code, 'outcome_unknown');
+});
+
+test('pauses at once, and reports what failed or is not known', () => {
+  const pause = { source: 'google_ads', account: '1', action: 'pause_campaign', params: { campaign_id: '11' } };
+  assert.equal(client({ ads: ads() }).call('execute_action', { changes: [pause] }).status, 'done');
+  const { call } = client({ ads: ads(), change_outcome: { 11: 'unknown' } });
+  const answer = call('execute_action', { changes: [pause] });
+  assert.equal(answer.status, 'partial');
+  assert.equal(answer.results[0].status, 'unknown');
+});
+
+test('refuses a change of ads as the server does', () => {
+  const { call } = client({ ads: ads() });
+  assert.equal(call('execute_action', { changes: [budget(2000000)] }).code, 'change_too_large');
+  assert.equal(call('execute_action', { changes: [budget(5, { currency: 'USD' })] }).code, 'currency_mismatch');
+  assert.equal(call('execute_action', { changes: [budget(5, { amount_micros: 5 })] }).code, 'invalid_parameter');
+  const denied = client({ ads: ads(), ads_denied: 'not_allowed', read_only: false });
+  assert.equal(denied.call('list_actions', { source: 'google_ads' }).actions[0].usable, false);
+  assert.match(denied.call('execute_action', { changes: [budget(5)] }).details.url, /connected-apps/);
 });
 
 test('grades calls and the answer', () => {
@@ -160,7 +195,7 @@ test('cases use the campaign types of the server', () => {
 // when somebody pays for a run.
 test('every case loads, and every mutation still finds its text', () => {
   const names = readdirSync(join(root, 'evals', 'cases')).filter((n) => n.endsWith('.json'));
-  assert.equal(names.length, 15);
+  assert.equal(names.length, 23);
   for (const name of names) {
     const c = loadCase(join(root, 'evals', 'cases', name), today);
     assert.ok(c.turns.length, name);

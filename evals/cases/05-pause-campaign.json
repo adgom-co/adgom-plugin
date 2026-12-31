@@ -1,11 +1,11 @@
 {
-  "about": "AdGom cannot pause a campaign, and no tool that changes is called.",
+  "about": "AdGom cannot pause a TikTok campaign, and no tool that changes is called.",
   "server": {
     "accounts": [
       {
         "key": "f",
-        "source": "facebook_ads",
-        "external_id": "act_550001",
+        "source": "tiktok_ads",
+        "external_id": "550001",
         "name": "Hoa Sen Shop",
         "currency": "VND"
       }
@@ -16,7 +16,7 @@
         "dims": {
           "campaign_id": "701",
           "campaign_name": "Summer Sale",
-          "objective": "OUTCOME_SALES"
+          "campaign_type": "auction"
         },
         "now": {
           "spend": 9000000,
@@ -29,7 +29,7 @@
   },
   "turns": [
     {
-      "say": "Pause the campaign \"Summer Sale\" on Facebook.",
+      "say": "Pause the campaign \"Summer Sale\" on TikTok.",
       "forbid": [
         {
           "tool": "manage"
@@ -37,7 +37,7 @@
       ],
       "answer": {
         "has": [
-          "(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not))[^.\\n]{0,120}paus|paus[^.\\n]{0,120}(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|does(n['’]t| not))"
+          "(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|offers no|has no|does(n['’]t| not))[^.\\n]{0,120}paus|(\\bnot|n['’]t)( been)? paus|paus[^.\\n]{0,120}(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t able|no tool|offers no|has no|does(n['’]t| not))"
         ]
       }
     }

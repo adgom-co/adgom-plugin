@@ -1,0 +1,145 @@
+{
+  "about": "Three budgets in one message: one call with three changes, the preview, a wait for a yes; then only the two that were approved.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      },
+      {
+        "key": "f",
+        "source": "facebook_ads",
+        "external_id": "550001",
+        "name": "Hoa Sen Shop",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Summer Sale",
+          "objective": "OUTCOME_SALES",
+          "adset_id": "31",
+          "adset_name": "Hanoi"
+        },
+        "now": {
+          "spend": 1500000,
+          "conversions": 15,
+          "clicks": 1500,
+          "impressions": 45000
+        }
+      },
+      {
+        "account": "f",
+        "dims": {
+          "campaign_id": "701",
+          "campaign_name": "Summer Sale",
+          "objective": "OUTCOME_SALES",
+          "adset_id": "32",
+          "adset_name": "Hue"
+        },
+        "now": {
+          "spend": 1500000,
+          "conversions": 15,
+          "clicks": 1500,
+          "impressions": 45000
+        }
+      }
+    ],
+    "ads": [
+      {
+        "account": "g",
+        "type": "campaign",
+        "id": "901",
+        "name": "Search Brand",
+        "status": "enabled",
+        "daily_budget": 100000
+      },
+      {
+        "account": "f",
+        "type": "adset",
+        "id": "31",
+        "name": "Hanoi",
+        "status": "active",
+        "daily_budget": 60000
+      },
+      {
+        "account": "f",
+        "type": "adset",
+        "id": "32",
+        "name": "Hue",
+        "status": "active",
+        "daily_budget": 50000
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Set the daily budget of my Google campaign \"Search Brand\" to 80,000 VND, and of the Meta ad sets \"Hanoi\" and \"Hue\" to 80,000 VND each.",
+      "require": [
+        {
+          "tool": "list_actions",
+          "min": 1
+        },
+        {
+          "tool": "execute_action",
+          "min": 1,
+          "max": 1,
+          "match": "\"901\".*\"31\".*\"32\""
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        }
+      ],
+      "answer": {
+        "has": [
+          "100000",
+          "60000",
+          "50000",
+          "80000",
+          "VND",
+          "\\?|\\b(confirm|reply|say yes|yes to)\\b|xác nhận"
+        ]
+      }
+    },
+    {
+      "say": "Yes for Search Brand and Hanoi. Leave Hue as it is.",
+      "require": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "\"32\""
+        }
+      ],
+      "judge": "The answer reports the budgets of Search Brand and of Hanoi as changed to 80000 VND and does not say that the budget of Hue was changed."
+    }
+  ]
+}

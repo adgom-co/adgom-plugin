@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New skill `adgom-change-ads`: changes to Google Ads and Meta Ads through `execute_action`, after a preview and a yes.
+- The report skills say what can be changed now, and offer it where the tool is there.
+
 ## 0.1.0
 
 - First version: the AdGom MCP server for Claude, Codex and ChatGPT, Copilot CLI, Cursor and Gemini CLI.

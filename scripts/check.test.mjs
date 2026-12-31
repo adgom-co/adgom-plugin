@@ -211,6 +211,10 @@ const core = {
     vi: ['xuất dữ liệu', 'xuat du lieu'],
   },
   'adgom-data-in-code': { tools: ['get_data'], vi: ['lấy dữ liệu', 'lay du lieu'] },
+  'adgom-change-ads': {
+    tools: ['list_actions', 'execute_action', 'get_action_history'],
+    vi: ['đổi ngân sách', 'tắt chiến dịch', 'bật lại quảng cáo', 'doi ngan sach', 'tat chien dich', 'bat lai quang cao'],
+  },
 };
 
 test('the package passes its own check', () => {
@@ -301,9 +305,9 @@ for (const [name, [rule, ...vi]] of Object.entries(workflows)) {
   });
 }
 
-test('the package has exactly the 33 skills', () => {
+test('the package has exactly the 34 skills', () => {
   const want = [...Object.keys(core), ...[...Object.keys(sources), ...Object.keys(workflows)].map((n) => `adgom-${n}`)];
-  assert.equal(want.length, 33);
+  assert.equal(want.length, 34);
   assert.deepEqual([...SKILLS].sort(), want.sort());
   assert.deepEqual(check(root, SKILLS), []);
 });

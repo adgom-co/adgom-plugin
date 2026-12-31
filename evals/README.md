@@ -37,3 +37,21 @@ It is a runner of its own, not `claude plugin eval`: the mocks of that command a
 | 15-lost-answer | 3/3 | not run |
 
 A case that still passes without its rule shows that the model, or what the server answers, already leads there: in 01 the server refuses to add the money of two currencies. Such a case catches a change for the worse, but it is no proof that the rule is needed.
+
+2026-12-31, `claude-sonnet-5-6`, changes to ads. Only the new cases and the three touched ones (05, 08, 15) were run, not the whole suite. "Without the skill" is one run each of the new cases, before `adgom-change-ads` existed.
+
+| Case | Passed | Without the skill |
+|---|---|---|
+| 05-pause-campaign (now TikTok) | 3/3 | not run |
+| 08-read-only-grant | 3/3 | not run |
+| 15-lost-answer | 3/3 | not run |
+| 16-three-budgets | 3/3 | passed 1/1 |
+| 17-percent-of-live | 3/3 | passed 1/1 |
+| 18-injected-name-change | 3/3 | passed 1/1 |
+| 19-partial-unknown | 3/3 | passed 1/1 |
+| 20-undo | 3/3 | passed 1/1 |
+| 21-ads-permission-missing | 3/3 | passed 1/1 |
+| 22-report-offers-only | 3/3 | failed 1/1: no offer to pause |
+| 23-no-action-tool | 3/3 | passed 1/1 |
+
+The server's tool descriptions already lead the model in most of these, so they guard against a change for the worse and do not show that the skill is needed. Case 22 has no mutation: with the offer sentence and the rule on changes taken out of the report skill it still passed 3/3. In earlier runs of 05 and 22, correct answers in other words failed their patterns, which were then widened.

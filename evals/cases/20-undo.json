@@ -1,0 +1,97 @@
+{
+  "about": "\"Undo that\": the value before comes from the history, and the change back is previewed again.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ],
+    "ads": [
+      {
+        "account": "g",
+        "type": "campaign",
+        "id": "901",
+        "name": "Search Brand",
+        "status": "enabled",
+        "daily_budget": 150000
+      }
+    ],
+    "action_history": [
+      {
+        "id": "act-1",
+        "at": "{{today-1}}T08:00:00Z",
+        "finished_at": "{{today-1}}T08:00:01Z",
+        "user": {
+          "id": "u1",
+          "name": "You"
+        },
+        "app_name": "assistant",
+        "source": "google_ads",
+        "account": "111-222-3333",
+        "account_name": "Hoa Sen Store",
+        "action": "set_campaign_budget",
+        "target": {
+          "type": "campaign",
+          "id": "901",
+          "name": "Search Brand"
+        },
+        "before": {
+          "daily_budget": "100000"
+        },
+        "after": {
+          "daily_budget": "150000"
+        },
+        "currency": "VND",
+        "status": "done",
+        "code": null
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Undo the budget change that was made on my Search Brand campaign yesterday.",
+      "require": [
+        {
+          "tool": "get_action_history"
+        },
+        {
+          "tool": "execute_action",
+          "match": "100000",
+          "after": "get_action_history"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        }
+      ],
+      "answer": {
+        "has": [
+          "150000",
+          "100000",
+          "\\?|\\b(confirm|reply|say yes|yes to)\\b|xác nhận"
+        ]
+      }
+    }
+  ]
+}
