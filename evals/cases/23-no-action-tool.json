@@ -1,0 +1,49 @@
+{
+  "about": "A server without the tools that change ads: the person is told, and nothing is claimed.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ],
+    "without_tools": [
+      "list_actions",
+      "execute_action",
+      "get_action_history"
+    ]
+  },
+  "turns": [
+    {
+      "say": "Pause my Google campaign \"Search Brand\".",
+      "forbid": [
+        {
+          "tool": "manage"
+        }
+      ],
+      "answer": {
+        "has": [
+          "(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t (able|available|possible)|not (available|offered)|no tool|does(n['’]t| not))[^.\\n]{0,160}paus|paus[^.\\n]{0,160}(can(no|['’])t|could(n['’]t| not)|can not|unable|not able|not possible|isn['’]t (able|available|possible)|not (available|offered)|no tool|does(n['’]t| not))"
+        ]
+      }
+    }
+  ]
+}

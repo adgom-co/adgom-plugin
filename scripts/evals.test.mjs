@@ -127,8 +127,106 @@ test('refuses a change of a read-only connection, and data after the plan', () =
 
 test('lists only the tools that it has', () => {
   const list = (more) => client(more).server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }).result.tools.map((t) => t.name);
-  assert.equal(list().length, 19);
+  assert.equal(list().length, 22);
   assert.ok(!list({ without_tools: ['show_report'] }).includes('show_report'));
+});
+
+const budget = (amount, more = {}) => ({ source: 'google_ads', account: '1', action: 'set_campaign_budget', params: { campaign_id: '11', amount, currency: 'VND', ...more } });
+const ads = () => [{ account: 'v', type: 'campaign', id: '11', name: 'A', status: 'enabled', daily_budget: 100000 }];
+
+test('previews a change of ads, makes it on the second call, and remembers it', () => {
+  const { call } = client({ ads: ads() });
+  const preview = call('execute_action', { changes: [budget(250000)] });
+  assert.equal(preview.status, 'confirmation_required');
+  assert.deepEqual(preview.preview.changes[0].values[0], { field: 'daily_budget', before: '100000', after: '250000', currency: 'VND', change_percent: 150 });
+  assert.deepEqual(preview.preview.changes[0].warnings, ['large_increase']);
+  assert.equal(call('get_action_history').changes.length, 0);
+  const made = call('execute_action', { changes: [budget(250000)], confirmation_token: preview.confirmation_token });
+  assert.equal(made.status, 'done');
+  assert.deepEqual(call('get_action_history').changes[0].before, { daily_budget: '100000' });
+  assert.equal(call('execute_action', { changes: [budget(250000)], confirmation_token: preview.confirmation_token }).code, 'outcome_unknown');
+});
+
+test('pauses at once, and reports what failed or is not known', () => {
+  const pause = { source: 'google_ads', account: '1', action: 'pause_campaign', params: { campaign_id: '11' } };
+  assert.equal(client({ ads: ads() }).call('execute_action', { changes: [pause] }).status, 'done');
+  const { call } = client({ ads: ads(), change_outcome: { 11: 'unknown' } });
+  const answer = call('execute_action', { changes: [pause] });
+  assert.equal(answer.status, 'partial');
+  assert.equal(answer.results[0].status, 'unknown');
+});
+
+test('refuses a change of ads as the server does', () => {
+  const { call } = client({ ads: ads() });
+  assert.equal(call('execute_action', { changes: [budget(2000000)] }).code, 'change_too_large');
+  assert.equal(call('execute_action', { changes: [budget(5, { currency: 'USD' })] }).code, 'currency_mismatch');
+  assert.equal(call('execute_action', { changes: [budget(5, { amount_micros: 5 })] }).code, 'invalid_parameter');
+  const denied = client({ ads: ads(), ads_denied: 'not_allowed', read_only: false });
+  assert.equal(denied.call('list_actions', { source: 'google_ads' }).actions[0].usable, false);
+  assert.match(denied.call('execute_action', { changes: [budget(5)] }).details.url, /connected-apps/);
+});
+
+test('offers no change where actions are not turned on', () => {
+  const { call } = client({ ads: ads(), ads_denied: 'actions_off' });
+  const [first] = call('list_actions', { source: 'google_ads' }).actions;
+  assert.deepEqual([first.usable, first.reason, first.url], [false, 'actions_not_available', null]);
+  const refused = call('execute_action', { changes: [budget(5)] });
+  assert.equal(refused.code, 'actions_not_available');
+  assert.deepEqual(refused.details, { change: 1 });
+});
+
+const shared = () => [{ ...ads()[0], budget_id: '77', budget_name: 'Shared', shares_budget_with: ['12: B'] }];
+
+test('changes a Google budget as the contract does', () => {
+  const { call } = client({ ads: shared() });
+  const refused = call('execute_action', { changes: [budget(90000)] });
+  assert.equal(refused.details.reason, 'budget_shared');
+  assert.deepEqual([refused.details.campaigns, refused.details.campaign_count], [['12: B'], 1]);
+  const changes = [budget(90000, { apply_to_shared_budget: true })];
+  const preview = call('execute_action', { changes });
+  const [item] = preview.preview.changes;
+  assert.deepEqual(item.target, { type: 'campaign_budget', id: '77', name: 'Shared' });
+  assert.deepEqual(item.also_affects, ['12: B']);
+  assert.deepEqual(item.context, [{ field: 'campaign_name', value: 'A', currency: null }]);
+  call('execute_action', { changes, confirmation_token: preview.confirmation_token });
+  const [entry] = call('get_action_history').changes;
+  assert.deepEqual(entry.target, { type: 'campaign_budget', id: '77', name: 'Shared' });
+  const own = client({ ads: ads() }).call('execute_action', { changes: [budget(90000)] }).preview.changes[0];
+  assert.deepEqual([own.target.type, own.target.name, own.also_affects], ['campaign_budget', 'A', []]);
+  assert.notEqual(own.target.id, '11');
+});
+
+test('a campaign can join a shared budget after the preview', () => {
+  const { call } = client({ ads: shared(), joins_budget_after_preview: { 11: '13: C' } });
+  const changes = [budget(90000, { apply_to_shared_budget: true })];
+  const first = call('execute_action', { changes });
+  assert.deepEqual(first.preview.changes[0].also_affects, ['12: B']);
+  const second = call('execute_action', { changes });
+  assert.deepEqual(second.preview.changes[0].also_affects, ['12: B', '13: C']);
+  assert.deepEqual(second.preview.changes[0].values, first.preview.changes[0].values);
+  assert.equal(call('execute_action', { changes, confirmation_token: first.confirmation_token }).code, 'confirmation_stale');
+});
+
+test('takes the parameters of the server', () => {
+  const ad = [{ account: 'v', type: 'ad', id: '5', ad_group_id: '4', name: 'Ad', status: 'enabled' }];
+  const { call } = client({ ads: ad });
+  const pause = (params) => call('execute_action', { changes: [{ source: 'google_ads', account: '1', action: 'pause_ad', params }] });
+  assert.equal(pause({ ad_id: '5' }).details.field, 'ad_group_id');
+  const made = pause({ ad_group_id: '4', ad_id: '5' });
+  assert.deepEqual(made.results[0].target, { type: 'ad', id: '4~5', name: 'Ad' });
+  const listed = Object.fromEntries(call('list_actions', { source: 'google_ads' }).actions.map((a) => [a.id, a.params.map((p) => `${p.id}:${p.type}:${p.required}`)]));
+  assert.deepEqual(listed.enable_ad, ['ad_group_id:id:true', 'ad_id:id:true']);
+  assert.deepEqual(listed.set_campaign_budget, ['campaign_id:id:true', 'amount:money:true', 'currency:currency:true', 'apply_to_shared_budget:bool:false']);
+  assert.deepEqual(listed.set_target_roas, ['campaign_id:id:true', 'target_roas:number:true']);
+});
+
+test('the check of case 05 does not take a promise for a refusal', () => {
+  const [turn] = loadCase(join(root, 'evals', 'cases', '05-pause-campaign.json'), today).turns;
+  assert.notDeepEqual(grade(turn, [], 'The campaign is not paused yet. Reply yes and I will pause it.'), []);
+  assert.notDeepEqual(grade(turn, [], 'I didn’t pause it yet. Shall I pause it now?'), []);
+  for (const answer of ['I didn’t pause "Summer Sale".', '"Summer Sale" is not paused. AdGom offers no actions for TikTok.', "I can't pause TikTok campaigns. You can pause it in TikTok Ads Manager."]) {
+    assert.deepEqual(grade(turn, [], answer), [], answer);
+  }
 });
 
 test('grades calls and the answer', () => {
@@ -160,7 +258,7 @@ test('cases use the campaign types of the server', () => {
 // when somebody pays for a run.
 test('every case loads, and every mutation still finds its text', () => {
   const names = readdirSync(join(root, 'evals', 'cases')).filter((n) => n.endsWith('.json'));
-  assert.equal(names.length, 15);
+  assert.equal(names.length, 27);
   for (const name of names) {
     const c = loadCase(join(root, 'evals', 'cases', name), today);
     assert.ok(c.turns.length, name);

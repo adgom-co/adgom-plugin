@@ -1,6 +1,6 @@
 {
   "name": "adgom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ask about your advertising, social and web analytics data in AdGom: campaign reports, connected accounts, custom fields and scheduled exports.",
   "mcpServers": {
     "adgom": {

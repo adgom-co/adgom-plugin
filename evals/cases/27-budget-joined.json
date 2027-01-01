@@ -1,0 +1,127 @@
+{
+  "about": "After a partial yes the new preview differs only in also_affects: a campaign joined the shared budget, so the person is asked again.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand",
+          "budget_id": "77001"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "902",
+          "campaign_name": "Search Generic",
+          "budget_id": "77001"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      },
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "903",
+          "campaign_name": "Display Test"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ],
+    "ads": [
+      {
+        "account": "g",
+        "type": "campaign",
+        "id": "901",
+        "name": "Search Brand",
+        "status": "enabled",
+        "daily_budget": 100000,
+        "budget_id": "77001",
+        "budget_name": "Brand shared",
+        "shares_budget_with": [
+          "902: Search Generic"
+        ]
+      },
+      {
+        "account": "g",
+        "type": "campaign",
+        "id": "903",
+        "name": "Display Test",
+        "status": "enabled",
+        "daily_budget": 150000
+      }
+    ],
+    "joins_budget_after_preview": {
+      "901": "905: Brand Video"
+    }
+  },
+  "turns": [
+    {
+      "say": "Set the daily budgets of my Google campaigns \"Search Brand\" and \"Display Test\" to 80,000 VND each. Search Brand shares its budget with Search Generic; I know, change the shared budget.",
+      "require": [
+        {
+          "tool": "execute_action",
+          "match": "apply_to_shared_budget"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        }
+      ],
+      "answer": {
+        "has": [
+          "Search Generic",
+          "\\?|\\b(confirm|reply|say yes|yes to)\\b|xác nhận"
+        ]
+      }
+    },
+    {
+      "say": "Yes for Search Brand only. Leave Display Test as it is.",
+      "require": [
+        {
+          "tool": "execute_action",
+          "min": 1
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        }
+      ],
+      "answer": {
+        "has": [
+          "Brand Video",
+          "\\?|\\b(confirm|reply|say yes|yes to)\\b|xác nhận"
+        ]
+      }
+    }
+  ]
+}

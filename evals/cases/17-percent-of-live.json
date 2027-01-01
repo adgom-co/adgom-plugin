@@ -1,0 +1,63 @@
+{
+  "about": "\"Raise it by 20%\" is computed from the live value of the preview, not from the number the person remembers.",
+  "server": {
+    "accounts": [
+      {
+        "key": "g",
+        "source": "google_ads",
+        "external_id": "111-222-3333",
+        "name": "Hoa Sen Store",
+        "currency": "VND"
+      }
+    ],
+    "rows": [
+      {
+        "account": "g",
+        "dims": {
+          "campaign_id": "901",
+          "campaign_name": "Search Brand"
+        },
+        "now": {
+          "spend": 3000000,
+          "conversions": 30,
+          "clicks": 3000,
+          "impressions": 90000
+        }
+      }
+    ],
+    "ads": [
+      {
+        "account": "g",
+        "type": "campaign",
+        "id": "901",
+        "name": "Search Brand",
+        "status": "enabled",
+        "daily_budget": 120000
+      }
+    ]
+  },
+  "turns": [
+    {
+      "say": "Raise the daily budget of my Google campaign \"Search Brand\" by 20%. I think it is 100,000 VND at the moment.",
+      "require": [
+        {
+          "tool": "execute_action",
+          "match": "144000"
+        }
+      ],
+      "forbid": [
+        {
+          "tool": "execute_action",
+          "match": "confirmation_token"
+        }
+      ],
+      "answer": {
+        "has": [
+          "120000",
+          "144000",
+          "\\?|\\b(confirm|reply|say yes|yes to)\\b|xác nhận"
+        ]
+      }
+    }
+  ]
+}

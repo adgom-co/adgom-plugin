@@ -9,8 +9,9 @@ It works with Claude, Codex and ChatGPT, GitHub Copilot CLI, Cursor and Gemini C
 - Answers questions about ads, GA4, search and social numbers, per platform, account and currency.
 - Runs ready-made workflows: campaign and client reports, wasted spend, search terms, pacing, account review and more.
 - With your permission, makes a few changes inside AdGom: custom fields, export tasks to Google Sheets and which accounts sync.
+- Where AdGom has it turned on for your workspace and you allow it, changes Google Ads and Meta Ads after showing you what will change: pause and enable, budgets, and on Google also target CPA, target ROAS and negative keywords. A pause on its own runs at once, without that step.
 
-It holds 33 skills. In Claude Code it also adds commands, such as `/adgom:setup`, `/adgom:sources` and `/adgom:campaign-report`, and three agents that only read: `marketing-analyst`, `portfolio-analyst` and `social-media-analyst`. The descriptions of the skills and agents cost about 2,700 tokens of context in a Claude Code session (as `claude plugin details` estimates it).
+It holds 34 skills. In Claude Code it also adds commands, such as `/adgom:setup`, `/adgom:sources` and `/adgom:campaign-report`, and three agents that only read: `marketing-analyst`, `portfolio-analyst` and `social-media-analyst`. The descriptions of the skills and agents cost about 2,700 tokens of context in a Claude Code session (as `claude plugin details` estimates it).
 
 ## Install
 
@@ -57,7 +58,8 @@ Signing in may fail, because the server does not accept every kind of redirect a
 
 - **Read** is always given: sources, accounts, data, export tasks and your plan.
 - **Make changes** is ticked at sign-in when your role allows changes: untick it to keep the assistant read-only. It covers custom fields, export tasks and which accounts sync, only as far as your role allows. Creating an export task and selecting or deselecting accounts show a preview first and need a second, confirmed call.
-- No tool deletes anything, and nothing is changed on an ad platform.
+- **Change your ads** is a permission of its own, not ticked at sign-in. Ticked, and where the workspace owner and the connection to the platform allow it too, the assistant can change Google Ads and Meta Ads. Changes are previewed and confirmed, except a pause, which runs at once. It can change what you spend.
+- No tool deletes anything. Without that permission nothing is changed on an ad platform.
 
 You can change or remove a connection later under **AI & API > Connected apps** in the AdGom app.
 
@@ -65,6 +67,7 @@ You can change or remove a connection later under **AI & API > Connected apps** 
 
 - How did my campaigns do in the last 30 days compared with the 30 days before?
 - Where is money wasted in my ads?
+- Set the daily budget of my campaign "Search Brand" to 80,000 VND.
 - Send my ad spend by campaign to a Google Sheet every morning.
 
 ## Sources
@@ -81,7 +84,7 @@ Plugin này nối trợ lý AI (Claude, Codex, ChatGPT, Copilot CLI, Cursor, Gem
 - "Quảng cáo nào đang lãng phí tiền?"
 - "Mỗi sáng xuất chi phí quảng cáo ra Google Sheets"
 
-Cài đặt theo bảng ở trên. Khi đăng nhập lần đầu, bạn chọn một workspace. Nếu vai trò của bạn được phép thay đổi, ô cho phép trợ lý thay đổi trong AdGom **đã được tích sẵn**: hãy bỏ tích nếu chỉ muốn trợ lý đọc dữ liệu. Xem và gỡ quyền tại **AI & API > Ứng dụng có quyền truy cập**. Không công cụ nào xóa dữ liệu hay thay đổi gì trên nền tảng quảng cáo.
+Cài đặt theo bảng ở trên. Khi đăng nhập lần đầu, bạn chọn một workspace. Nếu vai trò của bạn được phép thay đổi, ô cho phép trợ lý thay đổi trong AdGom **đã được tích sẵn**: hãy bỏ tích nếu chỉ muốn trợ lý đọc dữ liệu. Xem và gỡ quyền tại **AI & API > Ứng dụng có quyền truy cập**. Quyền **thay đổi quảng cáo** là quyền riêng, **không tích sẵn**: khi bạn bật (và chủ workspace cùng kết nối nền tảng cũng cho phép), trợ lý có thể tạm dừng, bật lại và đổi ngân sách trên Google Ads, Meta Ads sau khi cho bạn xem trước; riêng tạm dừng chạy ngay. Không công cụ nào xóa dữ liệu.
 
 ## Privacy and help
 

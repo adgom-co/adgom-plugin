@@ -5,18 +5,18 @@ import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { READ_TOOLS } from '../evals/server.mjs';
+import { ACTIONS, READ_TOOLS } from '../evals/server.mjs';
 import { AGENTS_DIR, agentFiles, isCurrent, planned, RULES_END, RULES_START, skillNames } from './build.mjs';
 
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 256 * 1024;
-const MAX_SKILLS = 33;
+const MAX_SKILLS = 34;
 const MAX_SKILL_LINES = 200;
 const SECTIONS = ['## When to use', '## Steps', '## Answer', '## Limits'];
 
 // The skills that the package is made of: core, sources and workflows.
 export const SKILLS = `
-  get-started insights connect custom-fields export data-in-code
+  get-started insights connect custom-fields export data-in-code change-ads
   facebook-ads google-ads tiktok-ads ga4 search-console facebook-page instagram instagram-public
   tiktok-organic youtube google-business
   campaign-report performance-review client-report wasted-spend search-terms keyword-quality
@@ -61,6 +61,9 @@ const TOOL_ARGS = {
   resume_destination_task: TASK,
   select_accounts: SELECTION,
   deselect_accounts: SELECTION,
+  list_actions: SOURCE,
+  execute_action: { changes: { source: null, account: null, action: null, params: null }, confirmation_token: null },
+  get_action_history: {},
 };
 const TOOLS = new Set(Object.keys(TOOL_ARGS));
 // What the info string of a json block names, beside a tool: a custom field's
@@ -99,7 +102,12 @@ const WORDS = new Set(`
   today yesterday last_year this_month this_quarter this_year
   auction shorts video_on_demand live_stream yt_search subscriber
   position status accounts_after max_custom_fields sync_interval_minutes max_accounts backfill_days
-  max_tasks true false api_key format data json csv not_read agk_ adgom`.trim().split(/\s+/));
+  max_tasks true false api_key format data json csv not_read agk_ adgom
+  changes account action amount apply_to_shared_budget target context also_affects usable
+  unchanged failed unknown not_started partial change_too_large currency_mismatch
+  write_permission_missing budget_shared budget_on_other_level before
+  actions_not_available campaign_budget change started`.trim().split(/\s+/)
+  .concat(Object.values(ACTIONS).flatMap((actions) => Object.keys(actions))));
 
 // As written in prose, where N stands for a number.
 const DATE_PRESET = /^(last_(\d+|n)(d|dt|w|m)|this_(month|quarter|year)t?)$/i;
@@ -184,6 +192,17 @@ function checkSkills(root, required, report) {
     }
     if (!text.includes(RULES_START) || text.indexOf(RULES_END) < text.indexOf(RULES_START)) {
       report(path, 'lacks the markers of the rules block');
+    }
+  }
+}
+
+// The READMEs say how many skills there are.
+function checkSkillCount(root, report) {
+  const count = skillNames(root).length;
+  for (const path of ['README.md', 'shared/directory-readme.md']) {
+    if (!existsSync(join(root, path))) continue;
+    for (const [said, number] of readFileSync(join(root, path), 'utf8').matchAll(/\b(\d+) skills\b/g)) {
+      if (Number(number) !== count) report(path, `says ${said}, there are ${count}`);
     }
   }
 }
@@ -511,6 +530,8 @@ export function check(root, required = []) {
   const files = walk(root);
   checkFiles(root, files, report);
   checkSkills(root, required, report);
+  // Only the whole package: a test builds one of a few skills beside the READMEs.
+  if (required.length) checkSkillCount(root, report);
   checkPointers(root, report);
   checkTexts(root, files, report);
   return problems;
